@@ -115,5 +115,23 @@
 
   <script src="app.js"></script>
   <script src="math-bg.js"></script>
+  <div id="ai-chat-widget" style="position:fixed; bottom:20px; right:20px; z-index:9999; font-family:inherit;">
+  <button onclick="toggleAIChat()" style="background:#2563eb; color:#fff; border:none; border-radius:999px; padding:12px 18px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+    Ask AetherIQ AI
+  </button>
+  <div id="ai-chat-box" style="display:none; width:330px; background:#0f172a; border:1px solid #334155; border-radius:12px; margin-top:10px; box-shadow:0 10px 25px rgba(0,0,0,0.5); overflow:hidden;">
+    <div style="background:#1e293b; padding:10px 14px; font-weight:600; color:#38bdf8; display:flex; justify-content:space-between;">
+      <span>AetherIQ AI Assistant</span>
+      <span onclick="toggleAIChat()" style="cursor:pointer; color:#94a3b8;">✕</span>
+    </div>
+    <div id="ai-chat-messages" style="height:220px; overflow-y:auto; padding:12px; font-size:13px; color:#e2e8f0; display:flex; flex-direction:column; gap:8px;">
+      <div style="background:#1e293b; padding:8px 10px; border-radius:8px;">Ask me anything about your uploaded CSV or SQL dashboard data.</div>
+    </div>
+    <div style="display:flex; border-top:1px solid #334155; padding:8px; gap:6px;">
+      <input id="ai-chat-input" type="text" placeholder="Which channel has highest profit?" onkeydown="if(event.key==='Enter') sendAIMessage()" style="flex:1; background:#1e293b; border:1px solid #475569; border-radius:6px; color:#fff; padding:6px 10px; font-size:13px;" />
+      <button onclick="sendAIMessage()" style="background:#2563eb; color:#fff; border:none; border-radius:6px; padding:6px 12px; font-weight:600; cursor:pointer;">Send</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
