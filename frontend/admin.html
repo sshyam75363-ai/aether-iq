@@ -40,7 +40,7 @@
   </div>
 
   <script>
-    const API_BASE = "https://127.0.0.1:8443";
+    const API_BASE = window.location.origin;
     const token = localStorage.getItem("token");
     if (!token || localStorage.getItem("role") !== "admin") window.location.href = "login.html";
 
