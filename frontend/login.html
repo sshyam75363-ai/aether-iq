@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherIQ — Secure Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Custom Background Photo with Dark Overlay */
+    .photo-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(135deg, rgba(2, 6, 23, 0.78), rgba(15, 23, 42, 0.72)),
+        url("bg.jpg") center / cover no-repeat;
+      transform: scale(1.03);
+      animation: subtleZoom 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes subtleZoom {
+      from { transform: scale(1.02); }
+      to   { transform: scale(1.08); }
+    }
+
+    /* Splash Intro Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .logo-pulse {
+      animation: logoPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 logoGlow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes logoPop {
+      0%   { opacity: 0; transform: scale(0.6) translateY(15px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes logoGlow {
+      from { filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.55)); }
+      to   { filter: drop-shadow(0 0 28px rgba(129, 140, 248, 0.9)); }
+    }
+
+    .loader-bar {
+      width: 0%;
+      animation: loadFill 1.9s ease-out forwards;
+    }
+
+    @keyframes loadFill {
+      0%   { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* Login Card Entrance */
+    #loginCard {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #loginCard.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-hidden">
+  <!-- Background Photo Layer -->
+  <div class="photo-bg"></div>
+
+  <!-- Pre-Login Animated Logo Splash Screen -->
+  <div id="splashScreen">
+    <div class="logo-pulse flex flex-col items-center">
+      <!-- To use your own image instead of this SVG, uncomment the next line and delete the <svg> block -->
+      <!-- <img src="logo.png" alt="AetherIQ Logo" class="w-24 h-24 object-contain mb-4 rounded-2xl" /> -->
+      <svg class="w-20 h-20 mb-4" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="aetherGrad" x1="0" y1="0" x2="100" y2="100">
+            <stop offset="0%" stop-color="#22d3ee" />
+            <stop offset="100%" stop-color="#818cf8" />
+          </linearGradient>
+        </defs>
+        <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" stroke="url(#aetherGrad)" stroke-width="4" fill="rgba(15,23,42,0.8)" />
+        <path d="M54 22L30 55H48L44 78L70 44H52L54 22Z" fill="url(#aetherGrad)" />
+      </svg>
+
+      <h1 class="text-4xl font-extrabold tracking-wide bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+        AetherIQ
+      </h1>
+      <p class="text-slate-400 text-xs uppercase tracking-widest mt-2">
+        Initializing Encrypted Analytics Portal...
+      </p>
+    </div>
+
+    <!-- Animated Progress Bar -->
+    <div class="w-56 h-1 bg-slate-800 rounded-full overflow-hidden mt-6">
+      <div class="loader-bar h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full"></div>
+    </div>
+  </div>
+
+  <!-- Main Login Card -->
+  <div id="loginCard" class="glass w-full max-w-md rounded-2xl p-8 space-y-6 border border-white/10 shadow-2xl">
+    <div class="text-center space-y-2">
+      <!-- Small Logo above Title -->
+      <div class="flex justify-center">
+        <!-- <img src="logo.png" alt="AetherIQ Logo" class="w-12 h-12 object-contain rounded-xl" /> -->
+        <svg class="w-11 h-11" viewBox="0 0 100 100" fill="none">
+          <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" stroke="#22d3ee" stroke-width="5" fill="rgba(15,23,42,0.6)" />
+          <path d="M54 22L30 55H48L44 78L70 44H52L54 22Z" fill="#22d3ee" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+        AetherIQ
+      </h1>
+      <p class="text-slate-300 text-xs">JWT Authenticated • Encrypted Business Analytics</p>
+    </div>
+
+    <div class="space-y-4">
+      <input
+        id="username"
+        type="text"
+        placeholder="Username"
+        class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-4 py-2.5 text-sm text-white"
+      />
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-4 py-2.5 text-sm text-white"
+      />
+    </div>
+
+    <div class="flex gap-3">
+      <button onclick="authenticate('login')" class="btn-cyan flex-1 py-2.5 font-semibold">
+        🔐 Sign In
+      </button>
+      <button onclick="authenticate('register')" class="btn-primary flex-1 py-2.5 font-semibold">
+        ✨ Register
+      </button>
+    </div>
+
+    <p id="msg" class="text-center text-sm text-rose-400 min-h-[20px]"></p>
+  </div>
+
+  <script>
+    const API_BASE = "https://127.0.0.1:8443";
+
+    // Play splash animation for 2.1 seconds, then reveal login card
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("splashScreen").classList.add("hide");
+        document.getElementById("loginCard").classList.add("show");
+      }, 2100);
+    });
+
+    async function authenticate(mode) {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("msg");
+
+      if (!username || !password) {
+        msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
+        msg.innerText = "Please enter both username and password.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/${mode}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
+          msg.innerText = data.detail || "Authentication failed.";
+          return;
+        }
+
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("role", data.role);
+          localStorage.setItem("plan", data.plan);
+          window.location.href = "index.html";
+        } else {
+          msg.className = "text-center text-sm text-emerald-400 min-h-[20px]";
+          msg.innerText = "Account created! Click Sign In to continue.";
+        }
+      } catch (err) {
+        msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
+        msg.innerText = "Cannot reach backend server.";
+      }
+    }
+  </script>
+  <script src="math-bg.js"></script>
+</body>
+</html>

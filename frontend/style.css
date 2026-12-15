@@ -1,0 +1,39 @@
+body {
+  background: #060b19;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Dynamic Moving Aurora Background */
+.bg-animated {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.16), transparent 45%),
+              radial-gradient(circle at 80% 30%, rgba(99, 102, 241, 0.18), transparent 45%),
+              radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12), transparent 50%);
+  background-size: 200% 200%;
+  animation: auroraShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes auroraShift {
+  0%   { background-position: 0% 0%; transform: scale(1); }
+  50%  { background-position: 100% 50%; transform: scale(1.06); }
+  100% { background-position: 30% 100%; transform: scale(1); }
+}
+
+.glass {
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.btn-primary { background: #4f46e5; color: #fff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; transition: 0.2s; }
+.btn-primary:hover { background: #6366f1; }
+.btn-cyan    { background: #0891b2; color: #fff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; transition: 0.2s; }
+.btn-cyan:hover { background: #06b6d4; }
+.btn-dark    { background: #334155; color: #fff; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; transition: 0.2s; }
+.btn-dark:hover { background: #475569; }
