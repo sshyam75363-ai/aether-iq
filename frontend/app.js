@@ -188,3 +188,33 @@ function exportReport() {
 }
 
 loadDashboard();
+function toggleAIChat() {
+  const box = document.getElementById("ai-chat-box");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById("ai-chat-input");
+  const messages = document.getElementById("ai-chat-messages");
+  const text = input.value.trim();
+  if (!text) return;
+
+  messages.innerHTML += `<div style="align-self:flex-end; background:#2563eb; color:#fff; padding:8px 10px; border-radius:8px; max-width:85%;">${text}</div>`;
+  input.value = "";
+  const loadingId = "ai-load-" + Date.now();
+  messages.innerHTML += `<div id="${loadingId}" style="background:#1e293b; color:#94a3b8; padding:8px 10px; border-radius:8px;">Thinking...</div>`;
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const res = await fetch("/api/ai-chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+    const data = await res.json();
+    document.getElementById(loadingId).innerText = data.reply || "No response received.";
+  } catch (err) {
+    document.getElementById(loadingId).innerText = "Error connecting to AI assistant.";
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
