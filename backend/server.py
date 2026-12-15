@@ -234,12 +234,13 @@ def ingest_record(rec: Record, user: dict = Depends(require_pro)):
 
 @app.post("/api/upload-csv")
 async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_pro)):
-    content = (await file.read()).decode("utf-8")
+content = (await file.read()).decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(content))
     with get_conn() as conn:
-        for row in reader:
+        for raw_row in reader:
+            row = {k.strip().lower(): v for k, v in raw_row.items() if k}
             conn.execute(
-                "INSERT INTO metrics (month, region, channel, revenue, profit, orders, source) VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO metrics (month, region, channel, revenue, profit, orders, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (row["month"].strip(), row["region"].strip(), row["channel"].strip(),
                  float(row["revenue"]), float(row["profit"]), int(row["orders"]), "CSV Upload"),
             )
