@@ -234,7 +234,7 @@ def ingest_record(rec: Record, user: dict = Depends(require_pro)):
 
 @app.post("/api/upload-csv")
 async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_pro)):
-content = (await file.read()).decode("utf-8-sig")
+    content = (await file.read()).decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(content))
     with get_conn() as conn:
         for raw_row in reader:
