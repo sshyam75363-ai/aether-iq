@@ -139,6 +139,21 @@
         placeholder="Username"
         class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-4 py-2.5 text-sm text-white"
       />
+      <div style="position: relative;">
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        style="padding-right: 42px;"
+        class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg ..."
+      />
+      <button
+        type="button"
+        onclick="const p = document.getElementById('password'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; this.textContent = show ? '🙈' : '👁️';"
+        style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #38bdf8; cursor: pointer; font-size: 16px;"
+        aria-label="Show or hide password"
+      >👁️</button>
+    </div>
       <input
         id="password"
         type="password"
