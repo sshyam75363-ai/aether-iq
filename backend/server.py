@@ -1,3 +1,7 @@
+import os
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
 from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -248,7 +252,33 @@ async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_
     return {"status": "success"}
 
 # --- ADMIN ONLY ROUTES ---
+class ChatRequest(BaseModel):
+    message: str
 
+@app.post("/api/ai-chat")
+async def ai_chat(req: ChatRequest):
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return {"reply": "GEMINI_API_KEY is missing in Render Environment settings."}
+
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT month, region, channel, revenue, profit, orders, source FROM metrics"
+        ).fetchall()
+
+    records_text = "\n".join(
+        [f"{r[0]} | {r[1]} | {r[2]} | Revenue: ${r[3]} | Profit: ${r[4]} | Orders: {r[5]} | Source: {r[6]}" for r in rows]
+    )
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model="gemini-4-hydrogen",
+        contents=f"Dashboard Data:\n{records_text}\n\nQuestion: {req.message}",
+        config=types.GenerateContentConfig(
+            system_instruction="You are AetherIQ AI, a concise business data assistant. Answer using only the dashboard data provided in 2 to 4 clear sentences.",
+        ),
+    )
+    return {"reply": response.text}
 from fastapi.staticfiles import StaticFiles
 app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
 
