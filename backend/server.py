@@ -16,7 +16,8 @@ from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-
+from google import genai
+from google.genai import types
 app = FastAPI(title="AetherIQ Enterprise Secured API")
 
 app.add_middleware(
@@ -490,64 +491,75 @@ async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_
 
 
 # --- AI CHAT ROUTE (Connected to SNS Agent Workbench) ---
+# --- DIRECT FAST GEMINI CHAT ROUTE (Replaces SNS Public Chat Endpoint) ---
+AETHERIQ_ASSISTANT_GUIDE = """
+You are AetherIQ AI, a fast and helpful assistant built into the AetherIQ analytics web app.
+Answer customer queries clearly and concisely using AetherIQ's features and the user's dashboard records:
+- Accounts & Auth: Sign in with JWT authentication, register a Free account, or reset passwords via Forgot Password.
+- Dashboard & Records: View KPIs (Total Revenue, Total Profit, Total Orders, Profit Margin, Average Order Value), filter by region, and add, edit, or delete personal metric records.
+- Data Import & Export: Pro and Enterprise users (and admins) can upload CSV files (month, region, channel, revenue, profit, orders), sync live API data, and export JSON.
+- Plans & Admin: Plans include Free, Pro, and Enterprise; Admin users can access Admin Overview, audit logs, and global records.
+Rules: Base all metric numbers strictly on the provided dashboard records. If no records exist yet, say so clearly and explain how to add or upload data. Keep replies clear, direct, and easy to scan.
+"""
 @app.post("/api/ai-chat")
 async def ai_chat(req: ChatRequest, authorization: str = Header(None)):
-    sns_url = os.environ.get("SNS_CHAT_URL", "").strip()
-    sns_key = os.environ.get("SNS_CHAT_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not gemini_key:
+        return {"reply": "GEMINI_API_KEY is missing in Render Environment settings."}
 
-    if not sns_url or not sns_key:
-        return {"reply": "SNS_CHAT_URL or SNS_CHAT_KEY is missing in Render Environment settings."}
-
-    payload = json.dumps({"message": req.message}).encode("utf-8")
-    request = urllib.request.Request(
-        sns_url,
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "x-public-chat-key": sns_key,
-        },
-        method="POST",
-    )
-
-    def extract_text(obj):
-        if isinstance(obj, str) and obj.strip():
-            return obj.strip()
-        if isinstance(obj, dict):
-            for key in ("reply", "response", "message", "output", "text", "answer", "content"):
-                val = obj.get(key)
-                if isinstance(val, str) and val.strip():
-                    return val.strip()
-                if isinstance(val, (dict, list)):
-                    found = extract_text(val)
-                    if found:
-                        return found
-            for wrapper in ("data", "messages", "result"):
-                if wrapper in obj:
-                    found = extract_text(obj[wrapper])
-                    if found:
-                        return found
-        if isinstance(obj, list):
-            for item in reversed(obj):
-                found = extract_text(item)
-                if found:
-                    return found
-        return None
+    owner_filter = None
+    if authorization and authorization.startswith("Bearer "):
+        try:
+            data = jwt.decode(authorization.split(" ")[1], SECRET_KEY, algorithms=[ALGORITHM])
+            if data.get("role") != "admin":
+                owner_filter = data.get("sub")
+        except jwt.InvalidTokenError:
+            pass
 
     try:
-        with urllib.request.urlopen(request, timeout=30) as resp:
-            raw = resp.read().decode("utf-8")
-            try:
-                parsed = json.loads(raw)
-                reply = extract_text(parsed) or raw
-            except Exception:
-                reply = raw
-            return {"reply": reply}
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="ignore")
-        return {"reply": f"SNS Bot Error ({e.code}): {err_body[:200]}"}
-    except Exception as e:
-        return {"reply": f"Connection Error: {str(e)}"}
+        with get_conn() as conn:
+            if owner_filter:
+                rows = conn.execute(
+                    "SELECT month, region, channel, revenue, profit, orders, source FROM metrics WHERE owner = ? ORDER BY id ASC",
+                    (owner_filter,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT month, region, channel, revenue, profit, orders, source FROM metrics ORDER BY id ASC"
+                ).fetchall()
 
+        if rows:
+            records_text = "\n".join(
+                [
+                    f"- {r['month']} | Region: {r['region']} | Channel: {r['channel']} | Revenue: {r['revenue']} | Profit: {r['profit']} | Orders: {r['orders']} | Source: {r['source']}"
+                    for r in rows
+                ]
+            )
+        else:
+            records_text = "No dashboard records found yet for this account."
+
+        client = genai.Client(api_key=gemini_key)
+        for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=f"Dashboard Records:\n{records_text}\n\nUser Question: {req.message}",
+                    config=types.GenerateContentConfig(
+                        system_instruction=AETHERIQ_ASSISTANT_GUIDE,
+                        max_output_tokens=300,
+                        temperature=0.25,
+                        thinking_config=types.ThinkingConfig(thinking_level="low"),
+                    ),
+                )
+                reply_text = (response.text or "").strip()
+                if reply_text:
+                    return {"reply": reply_text}
+            except Exception:
+                continue
+
+        return {"reply": "Gemini is momentarily busy. Please send your message again."}
+    except Exception as e:
+        return {"reply": f"Gemini Chat Error: {str(e)}"}
 
 # --- ADMIN ONLY ROUTES ---
 @app.get("/api/admin/overview")
