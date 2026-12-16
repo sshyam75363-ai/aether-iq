@@ -3,91 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Account — AetherIQ</title>
+  <title>Create Account | AetherIQ</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+  <style>
+    @keyframes floatSymbol {
+      0% {
+        transform: translateY(105vh) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.22;
+      }
+      85% {
+        opacity: 0.22;
+      }
+      100% {
+        transform: translateY(-15vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .aether-symbol {
+      position: absolute;
+      bottom: -40px;
+      color: #4f46e5;
+      font-weight: 700;
+      user-select: none;
+      animation: floatSymbol linear infinite;
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-slate-50 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+<body class="relative min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4 overflow-x-hidden">
 
-  <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
-    <a href="/landing.html" class="inline-flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17v-5m6 5V7m6 10v-8m6 8V4" />
-        </svg>
+  <!-- Animated Background Symbols Layer -->
+  <div id="aetherBgSymbols" class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+
+  <!-- Main Register Card Wrapper -->
+  <div class="relative z-10 w-full max-w-md my-4">
+    <!-- Brand Header -->
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center gap-2.5 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="4" y="12" width="2.5" height="7" rx="1"></rect>
+            <rect x="8.5" y="8" width="2.5" height="11" rx="1"></rect>
+            <rect x="13" y="5" width="2.5" height="14" rx="1"></rect>
+            <rect x="17.5" y="10" width="2.5" height="9" rx="1"></rect>
+          </svg>
+        </div>
+        <span class="text-2xl font-bold tracking-tight text-slate-900">AetherIQ</span>
       </div>
-      <span class="text-2xl font-extrabold text-slate-900">AetherIQ</span>
-    </a>
-    <h2 class="mt-4 text-2xl font-extrabold text-slate-900">Create your free account</h2>
-    <p class="mt-1 text-sm text-slate-500">Start turning your business data into smart decisions</p>
-  </div>
+      <h1 class="text-2xl font-bold text-slate-900">Create your free account</h1>
+      <p class="text-sm text-slate-500 mt-1">Start turning your business data into smart decisions</p>
+    </div>
 
-  <div class="mt-7 sm:mx-auto sm:w-full sm:max-w-md">
-    <div class="bg-white py-8 px-6 sm:px-10 shadow-xl shadow-slate-200/70 rounded-2xl border border-slate-200">
+    <!-- Registration Card -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-100 p-6 sm:p-8">
       <form id="registerForm" class="space-y-4">
-        <!-- Full Name -->
         <div>
-          <label for="fullName" class="block text-sm font-semibold text-slate-700">Full Name</label>
-          <input id="fullName" type="text" required placeholder="Sri Shyam Sudar"
-            class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="fullName" class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
+          <input
+            id="fullName"
+            type="text"
+            required
+            placeholder="Your full name"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
         </div>
 
-        <!-- Email -->
         <div>
-          <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
-          <input id="email" type="email" required placeholder="you@company.com"
-            class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Email</label>
+          <input
+            id="email"
+            type="email"
+            required
+            placeholder="you@aetheriq.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
         </div>
 
-        <!-- Phone Number (Optional) -->
         <div>
-          <label for="phone" class="block text-sm font-semibold text-slate-700">
-            Phone Number <span class="text-xs font-normal text-slate-400">(optional)</span>
+          <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Phone Number <span class="font-normal text-slate-400">(optional)</span>
           </label>
-          <input id="phone" type="tel" placeholder="+91 98765 43210"
-            class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input
+            id="phone"
+            type="tel"
+            placeholder="Enter phone number"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
         </div>
 
-        <!-- Password + Strength Indicator -->
         <div>
-          <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
-          <input id="password" type="password" required placeholder="Create a strong password" oninput="evaluateStrength(this.value)"
-            class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-
-          <!-- Password Strength Bar -->
-          <div class="mt-2">
-            <div class="grid grid-cols-4 gap-1.5">
-              <div id="bar1" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
-              <div id="bar2" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
-              <div id="bar3" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
-              <div id="bar4" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
-            </div>
-            <div class="flex items-center justify-between mt-1 text-xs">
-              <span id="strengthLabel" class="font-semibold text-slate-400">Enter password</span>
-              <span class="text-slate-400">8+ chars, A-Z, 0-9, symbol</span>
-            </div>
+          <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+          <input
+            id="password"
+            type="password"
+            required
+            oninput="checkStrength()"
+            placeholder="Create a strong password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
+          <!-- 4-Segment Strength Meter -->
+          <div class="grid grid-cols-4 gap-1.5 mt-2">
+            <div id="bar1" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
+            <div id="bar2" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
+            <div id="bar3" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
+            <div id="bar4" class="h-1.5 rounded-full bg-slate-200 transition-colors"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs mt-1.5">
+            <span id="strengthLabel" class="text-slate-500">Enter password</span>
+            <span class="text-slate-400">8+ chars, A-Z, 0-9, symbol</span>
           </div>
         </div>
 
-        <!-- Confirm Password -->
         <div>
-          <label for="confirmPassword" class="block text-sm font-semibold text-slate-700">Confirm Password</label>
-          <input id="confirmPassword" type="password" required placeholder="Re-enter your password" oninput="checkMatch()"
-            class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label for="confirmPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            required
+            oninput="checkMatch()"
+            placeholder="Re-enter password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
           <p id="matchMsg" class="mt-1 text-xs min-h-[16px]"></p>
         </div>
 
-        <!-- Register Button -->
-        <button type="submit"
-          class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm">
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors shadow-sm"
+        >
           Register
         </button>
-
-        <p id="msg" class="text-center text-sm min-h-[20px]"></p>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-slate-100 text-center text-sm text-slate-600">
+      <p id="msg" class="mt-3 text-center text-sm min-h-[20px]"></p>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-600">
         Already have an account?
         <a href="/login.html" class="font-semibold text-indigo-600 hover:text-indigo-500">Sign in</a>
       </div>
@@ -95,24 +148,43 @@
   </div>
 
   <script>
-    function evaluateStrength(pwd) {
-      let score = 0;
-      if (pwd.length >= 8) score++;
-      if (/[A-Z]/.test(pwd)) score++;
-      if (/[0-9]/.test(pwd)) score++;
-      if (/[^A-Za-z0-9]/.test(pwd)) score++;
-
-      const colors = ["bg-rose-500", "bg-amber-500", "bg-blue-500", "bg-emerald-500"];
-      const labels = ["Weak", "Fair", "Good", "Strong"];
-      const textColors = ["text-rose-600", "text-amber-600", "text-blue-600", "text-emerald-600"];
-
-      for (let i = 1; i <= 4; i++) {
-        const bar = document.getElementById("bar" + i);
-        bar.className = "h-1.5 rounded-full transition-colors " + (pwd && i <= score ? colors[score - 1] : "bg-slate-200");
+    // Floating Background Symbols
+    (function initBackgroundSymbols() {
+      const container = document.getElementById("aetherBgSymbols");
+      if (!container) return;
+      const symbols = ["📊", "📈", "∑", "%", "₹", "$", "◈", "⬡", "↗", "⚡"];
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement("span");
+        span.className = "aether-symbol";
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = `${(i * 5.5 + Math.random() * 4) % 96}%`;
+        span.style.fontSize = `${14 + (i % 4) * 5}px`;
+        span.style.animationDuration = `${12 + (i % 7) * 2.5}s`;
+        span.style.animationDelay = `-${(i * 1.7) % 14}s`;
+        container.appendChild(span);
       }
+    })();
+
+    function checkStrength() {
+      const val = document.getElementById("password").value;
       const lbl = document.getElementById("strengthLabel");
-      if (!pwd) {
-        lbl.className = "font-semibold text-slate-400";
+      const bars = ["bar1", "bar2", "bar3", "bar4"].map(id => document.getElementById(id));
+      const barColors = ["bg-rose-500", "bg-amber-500", "bg-blue-500", "bg-emerald-500"];
+      const textColors = ["text-rose-600", "text-amber-600", "text-blue-600", "text-emerald-600"];
+      const labels = ["Weak", "Fair", "Good", "Strong"];
+
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      bars.forEach((bar, idx) => {
+        bar.className = "h-1.5 rounded-full transition-colors " + (idx < score ? barColors[score - 1] : "bg-slate-200");
+      });
+
+      if (!val) {
+        lbl.className = "text-slate-500";
         lbl.innerText = "Enter password";
       } else {
         lbl.className = "font-semibold " + textColors[score - 1];
@@ -120,17 +192,7 @@
       }
       checkMatch();
     }
-    function extractErrorMessage(data, fallback) {
-  if (!data) return fallback;
-  if (typeof data.detail === "string") return data.detail;
-  if (Array.isArray(data.detail)) {
-    return data.detail.map(err => `${err.loc?.slice(-1)[0] || "Field"}: ${err.msg}`).join(", ");
-  }
-  if (typeof data.detail === "object") {
-    return data.detail.message || JSON.stringify(data.detail);
-  }
-  return data.message || fallback;
-}
+
     function checkMatch() {
       const p1 = document.getElementById("password").value;
       const p2 = document.getElementById("confirmPassword").value;
@@ -150,44 +212,78 @@
       }
     }
 
+    function extractErrorMessage(data, fallback) {
+      if (!data) return fallback;
+      if (typeof data.detail === "string") return data.detail;
+      if (Array.isArray(data.detail)) {
+        return data.detail.map(err => `${err.loc?.slice(-1)[0] || "Field"}: ${err.msg}`).join(", ");
+      }
+      if (typeof data.detail === "object") {
+        return data.detail.message || JSON.stringify(data.detail);
+      }
+      return data.message || fallback;
+    }
+
+    async function safeParseResponse(res) {
+      const rawText = await res.text();
+      try {
+        return rawText ? JSON.parse(rawText) : {};
+      } catch {
+        return { detail: rawText };
+      }
+    }
+
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const full_name = document.getElementById("fullName").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const phone = document.getElementById("phone").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword = document.getElementById("confirmPassword").value;
       const msg = document.getElementById("msg");
 
-      if (password !== confirmPassword) {
-        msg.className = "text-center text-sm text-rose-600 font-medium";
+      if (!checkMatch()) {
+        msg.className = "mt-3 text-center text-sm text-rose-600 font-medium";
         msg.innerText = "Passwords do not match.";
         return;
       }
 
-      msg.className = "text-center text-sm text-slate-500";
+      const full_name = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value;
+
+      msg.className = "mt-3 text-center text-sm text-slate-500";
       msg.innerText = "Creating your account...";
 
       try {
         const res = await fetch("/api/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ full_name, email, phone, password })
+          body: JSON.stringify({
+            full_name,
+            name: full_name,
+            email,
+            phone: phone || null,
+            password
+          })
         });
-        const data = await res.json();
+        const data = await safeParseResponse(res);
         if (!res.ok) {
-          msg.className = "text-center text-sm text-rose-600 font-medium";
+          msg.className = "mt-3 text-center text-sm text-rose-600 font-medium";
           msg.innerText = extractErrorMessage(data, "Registration failed. Please try again.");
           return;
         }
 
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.role);
-        localStorage.setItem("plan", data.plan);
-        localStorage.setItem("remembered_email", email);
-        window.location.href = "/index.html";
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+          if (data.role) localStorage.setItem("role", data.role);
+          if (data.plan) localStorage.setItem("plan", data.plan);
+          window.location.href = "/index.html";
+        } else {
+          msg.className = "mt-3 text-center text-sm text-emerald-600 font-semibold";
+          msg.innerText = "Account created! Redirecting to sign in...";
+          setTimeout(() => {
+            window.location.href = "/login.html";
+          }, 1000);
+        }
       } catch {
-        msg.className = "text-center text-sm text-rose-600";
+        msg.className = "mt-3 text-center text-sm text-rose-600";
         msg.innerText = "Cannot reach backend server.";
       }
     });
