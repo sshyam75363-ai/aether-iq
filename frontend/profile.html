@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Settings — AetherIQ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex">
+
+  <!-- Left App Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col w-60 bg-white border-r border-slate-200 p-5 justify-between">
+    <div>
+      <a href="/index.html" class="flex items-center gap-2.5 px-2 mb-8">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-extrabold">A</div>
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">AetherIQ</span>
+      </a>
+      <nav class="space-y-1 text-sm font-medium text-slate-600">
+        <a href="/index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100">Dashboard</a>
+        <a href="/index.html#analytics" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100">Analytics</a>
+        <a href="/index.html#ai" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100">AI Assistant</a>
+        <a href="/profile.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-semibold">Settings</a>
+      </nav>
+    </div>
+
+    <div class="space-y-3">
+      <div class="px-4 py-3 rounded-2xl bg-slate-900 text-white text-center font-bold tracking-wide">
+        AetherIQ
+      </div>
+      <button onclick="logout()" class="w-full py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Account Settings Area -->
+  <main class="flex-1 p-5 sm:p-8 max-w-6xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Account Settings</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Manage your personal details, security, and company workspace profile</p>
+      </div>
+      <a href="/index.html" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+        &larr; Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Two-Column Settings Card (Matching Photo 2 Layout) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12">
+
+      <!-- Inner Sub-Nav -->
+      <div class="md:col-span-3 border-b md:border-b-0 md:border-r border-slate-200 p-5 bg-slate-50/50">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Business Settings</div>
+        <div class="space-y-1 text-sm">
+          <a href="#user-section" class="block px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-semibold">User Profile</a>
+          <a href="#business-section" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">Business Profile</a>
+          <a href="#security-section" class="block px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 font-medium">Change Password</a>
+        </div>
+      </div>
+
+      <!-- Right Forms Pane -->
+      <div class="md:col-span-9 p-6 sm:p-8 space-y-10">
+
+        <!-- Header + Plan Badge + Info Banner -->
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">My Account</h2>
+              <p class="text-xs text-slate-500 mt-0.5">You can update your personal profile, company name, logo, and currency settings here.</p>
+            </div>
+            <span id="planBadge" class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase">Pro Plan</span>
+          </div>
+
+          <div class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-100 flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center shrink-0 mt-0.5">i</span>
+            <div class="text-xs text-blue-900 leading-relaxed">
+              <div class="font-bold">How These Settings Apply</div>
+              Your business currency, financial year, and company identity are stored permanently in Neon Cloud and apply across your workspace reports.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: USER PROFILE -->
+        <section id="user-section" class="space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 class="text-base font-bold text-slate-900">User Profile</h3>
+            <p class="text-xs text-slate-500">Personal account identity and contact details.</p>
+          </div>
+
+          <!-- Profile Photo Upload -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Profile Photo</label>
+            <div class="flex items-center gap-4">
+              <label for="profilePhotoInput" class="w-16 h-16 rounded-full border-2 border-dashed border-slate-300 hover:border-indigo-500 flex items-center justify-center cursor-pointer overflow-hidden bg-slate-50">
+                <img id="profilePhotoPreview" class="hidden w-full h-full object-cover" alt="Profile" />
+                <span id="profilePhotoPlus" class="text-xl text-slate-400 font-light">+</span>
+              </label>
+              <div>
+                <label for="profilePhotoInput" class="text-xs font-semibold text-slate-800 cursor-pointer hover:text-indigo-600">
+                  Upload your profile photo (JPG, PNG, or SVG)
+                </label>
+                <p class="text-[11px] text-slate-400 mt-0.5">Recommended square image (max 500 KB)</p>
+                <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'profilePhotoPreview', 'profilePhotoPlus', 'profilePhotoData')" />
+                <input id="profilePhotoData" type="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+              <input id="fullName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <input id="userEmail" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+              <input id="userPhone" type="tel" placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Account Created Date</label>
+              <input id="createdAt" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm cursor-not-allowed" />
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: BUSINESS PROFILE -->
+        <section id="business-section" class="space-y-5 pt-4 border-t border-slate-200">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Business Profile</h3>
+            <p class="text-xs text-slate-500">Organization identity shown across your workspace.</p>
+          </div>
+
+          <!-- Business Logo Upload -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Business Logo</label>
+            <div class="flex items-center gap-4">
+              <label for="businessLogoInput" class="w-16 h-16 rounded-full border-2 border-dashed border-slate-300 hover:border-indigo-500 flex items-center justify-center cursor-pointer overflow-hidden bg-slate-50">
+                <img id="businessLogoPreview" class="hidden w-full h-full object-cover" alt="Logo" />
+                <span id="businessLogoPlus" class="text-xl text-slate-400 font-light">+</span>
+              </label>
+              <div>
+                <label for="businessLogoInput" class="text-xs font-semibold text-slate-800 cursor-pointer hover:text-indigo-600">
+                  Upload your company logo (JPG, PNG, or SVG)
+                </label>
+                <p class="text-[11px] text-slate-400 mt-0.5">.JPG, .JPEG, .PNG, .SVG (max 500 KB)</p>
+                <input id="businessLogoInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'businessLogoPreview', 'businessLogoPlus', 'businessLogoData')" />
+                <input id="businessLogoData" type="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Name</label>
+              <input id="businessName" type="text" placeholder="Acme Analytics Pvt Ltd" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Type</label>
+              <select id="businessType" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Retail & E-Commerce">Retail &amp; E-Commerce</option>
+                <option value="SaaS & Technology">SaaS &amp; Technology</option>
+                <option value="Manufacturing & Supply Chain">Manufacturing &amp; Supply Chain</option>
+                <option value="Consulting & Agency">Consulting &amp; Agency</option>
+                <option value="Finance & Accounting">Finance &amp; Accounting</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Location</label>
+              <input id="businessLocation" type="text" placeholder="Coimbatore, Tamil Nadu, India" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Email</label>
+              <input id="businessEmail" type="email" placeholder="finance@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Business Contact</label>
+              <input id="businessContact" type="tel" placeholder="+91 422 234 5678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
+              <select id="currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="USD ($)">USD ($) — US Dollar</option>
+                <option value="INR (₹)">INR (₹) — Indian Rupee</option>
+                <option value="EUR (€)">EUR (€) — Euro</option>
+                <option value="GBP (£)">GBP (£) — British Pound</option>
+                <option value="AED (د.إ)">AED (د.إ) — UAE Dirham</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Financial Year</label>
+              <select id="financialYear" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Apr - Mar">Apr – Mar (India / UK Financial Year)</option>
+                <option value="Jan - Dec">Jan – Dec (Calendar Year)</option>
+                <option value="Jul - Jun">Jul – Jun</option>
+                <option value="Oct - Sep">Oct – Sep</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 pt-2">
+            <button type="button" onclick="saveProfiles()"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+              Save Profile Settings
+            </button>
+            <span id="saveMsg" class="text-sm font-medium"></span>
+          </div>
+        </section>
+
+        <!-- SECTION 3: CHANGE PASSWORD -->
+        <section id="security-section" class="space-y-4 pt-4 border-t border-slate-200">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Change Password</h3>
+            <p class="text-xs text-slate-500">Update your login password securely.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Current Password</label>
+              <input id="currentPassword" type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+              <input id="newPassword" type="password" oninput="evalChangeStrength(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <p id="pwdStrengthText" class="text-[11px] font-semibold mt-1 text-slate-400">Use 8+ chars with uppercase, number &amp; symbol</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <button type="button" onclick="changePassword()"
+              class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              Update Password
+            </button>
+            <span id="pwdMsg" class="text-xs font-medium"></span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+    if (!token) window.location.href = "/login.html";
+
+    function logout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      sessionStorage.clear();
+      window.location.href = "/login.html";
+    }
+
+    function setPreview(imgId, plusId, dataUrl) {
+      if (!dataUrl) return;
+      const img = document.getElementById(imgId);
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+      document.getElementById(plusId).classList.add("hidden");
+    }
+
+    function handleImageUpload(event, imgId, plusId, hiddenId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 600 * 1024) {
+        alert("Please choose an image smaller than 600 KB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(hiddenId).value = reader.result;
+        setPreview(imgId, plusId, reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function evalChangeStrength(pwd) {
+      let s = 0;
+      if (pwd.length >= 8) s++;
+      if (/[A-Z]/.test(pwd)) s++;
+      if (/[0-9]/.test(pwd)) s++;
+      if (/[^A-Za-z0-9]/.test(pwd)) s++;
+      const labels = ["Weak", "Fair", "Good", "Strong"];
+      const el = document.getElementById("pwdStrengthText");
+      el.innerText = pwd ? "Password Strength: " + labels[Math.max(0, s - 1)] : "Use 8+ chars with uppercase, number & symbol";
+    }
+
+    async function loadProfiles() {
+      try {
+        const res = await fetch("/api/profile", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) return;
+        const { user, business } = await res.json();
+
+        document.getElementById("planBadge").innerText = (user.plan || "Pro") + " Plan";
+        document.getElementById("fullName").value = user.full_name || user.username || "";
+        document.getElementById("userEmail").value = user.email || "";
+        document.getElementById("userPhone").value = user.phone || "";
+        document.getElementById("createdAt").value = user.created_at || "2026";
+        document.getElementById("profilePhotoData").value = user.profile_photo || "";
+        setPreview("profilePhotoPreview", "profilePhotoPlus", user.profile_photo);
+
+        if (business) {
+          document.getElementById("businessName").value = business.business_name || "";
+          if (business.business_type) document.getElementById("businessType").value = business.business_type;
+          document.getElementById("businessLocation").value = business.business_location || "";
+          document.getElementById("businessEmail").value = business.business_email || "";
+          document.getElementById("businessContact").value = business.business_contact || "";
+          if (business.currency) document.getElementById("currency").value = business.currency;
+          if (business.financial_year) document.getElementById("financialYear").value = business.financial_year;
+          document.getElementById("businessLogoData").value = business.business_logo || "";
+          setPreview("businessLogoPreview", "businessLogoPlus", business.business_logo);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function saveProfiles() {
+      const saveMsg = document.getElementById("saveMsg");
+      saveMsg.className = "text-sm text-slate-500";
+      saveMsg.innerText = "Saving...";
+
+      const payload = {
+        full_name: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("userEmail").value.trim(),
+        phone: document.getElementById("userPhone").value.trim(),
+        profile_photo: document.getElementById("profilePhotoData").value,
+        business_name: document.getElementById("businessName").value.trim(),
+        business_type: document.getElementById("businessType").value,
+        business_location: document.getElementById("businessLocation").value.trim(),
+        business_email: document.getElementById("businessEmail").value.trim(),
+        business_contact: document.getElementById("businessContact").value.trim(),
+        business_logo: document.getElementById("businessLogoData").value,
+        currency: document.getElementById("currency").value,
+        financial_year: document.getElementById("financialYear").value
+      };
+
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        saveMsg.className = "text-sm text-emerald-600 font-semibold";
+        saveMsg.innerText = "Saved permanently!";
+      } else {
+        saveMsg.className = "text-sm text-rose-600 font-semibold";
+        saveMsg.innerText = "Failed to save changes.";
+      }
+    }
+
+    async function changePassword() {
+      const current_password = document.getElementById("currentPassword").value;
+      const new_password = document.getElementById("newPassword").value;
+      const pwdMsg = document.getElementById("pwdMsg");
+
+      const res = await fetch("/api/change-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ current_password, new_password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        pwdMsg.className = "text-xs text-emerald-600 font-semibold";
