@@ -1,196 +1,611 @@
 const API_BASE = window.location.origin;
-const token = localStorage.getItem("token");
-
-// Redirect to login if not authenticated
-if (!token) window.location.href = "login.html";
-
-// Show Admin button & Plan badge
-if (localStorage.getItem("role") === "admin") {
-  document.getElementById("adminLink")?.classList.remove("hidden");
-}
-if (localStorage.getItem("plan") && localStorage.getItem("plan") !== "Free") {
-  document.getElementById("planBtn").innerText = `💎 ${localStorage.getItem("plan")} Plan`;
-}
-
-const authHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`
-});
 
 let currentRecords = [];
 let trendChartInstance = null;
 let channelChartInstance = null;
+let currentUser = null;
 
-// 1. Load data from FastAPI + SQLite Backend
+function getToken() {
+  return localStorage.getItem("token") || sessionStorage.getItem("token");
+}
+
+function authHeaders(extra = {}) {
+  return {
+    Authorization: `Bearer ${getToken()}`,
+    ...extra,
+  };
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMoney(num) {
+  return `$${Number(num || 0).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+}
+
+function handleUnauthorized() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("plan");
+  sessionStorage.removeItem("token");
+  window.location.href = "/login.html";
+}
+
+// Redirect to landing page if not authenticated
+if (!getToken()) {
+  window.location.href = "/landing.html";
+}
+
+// 1. Load data from FastAPI + Neon Cloud DB Backend
 async function loadDashboard() {
-  const region = document.getElementById("regionFilter").value;
+  if (!getToken()) {
+    window.location.href = "/landing.html";
+    return;
+  }
+
+  const region = document.getElementById("regionFilter")?.value || "ALL";
   const statusEl = document.getElementById("apiStatus");
 
   try {
-    const res = await fetch(`${API_BASE}/api/analytics?region=${region}`, {
-      headers: authHeaders()
+    const res = await fetch(`${API_BASE}/api/analytics?region=${encodeURIComponent(region)}`, {
+      headers: authHeaders(),
     });
 
     if (res.status === 401) {
-      logout();
+      handleUnauthorized();
       return;
     }
 
+    if (!res.ok) throw new Error("Analytics request failed");
+
     const data = await res.json();
-    currentRecords = data.records;
+    currentRecords = data.records || [];
+    currentUser = data.user || {};
 
-    statusEl.innerText = "● FastAPI + SQLite Live (Secured)";
-    statusEl.className = "px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+    // Sync Role & Plan badges from live backend response
+    if (currentUser.role) localStorage.setItem("role", currentUser.role);
+    if (currentUser.plan) localStorage.setItem("plan", currentUser.plan);
 
-    renderUI(data.kpis, data.records);
+    const adminLink = document.getElementById("adminLink");
+    if (adminLink) {
+      adminLink.classList.toggle("hidden", currentUser.role !== "admin");
+    }
+
+    const planBtn = document.getElementById("planBtn");
+    if (planBtn) {
+      if (currentUser.plan && currentUser.plan !== "Free") {
+        planBtn.innerText = `💎 ${currentUser.plan} Plan`;
+      } else {
+        planBtn.innerText = "⭐ Upgrade to Pro";
+      }
+    }
+
+    if (statusEl) {
+      statusEl.innerText = "● FastAPI + Neon Cloud DB Live (Secured)";
+      statusEl.className =
+        "px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 font-semibold";
+    }
+
+    renderUI(data.kpis, currentRecords);
   } catch (err) {
-    statusEl.innerText = "● Backend Offline (Run server.py)";
-    statusEl.className = "px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30";
+    console.error("Dashboard error:", err);
+    if (statusEl) {
+      statusEl.innerText = "● Backend Offline (Check Render)";
+      statusEl.className =
+        "px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold";
+    }
   }
 }
 
 // 2. Upload CSV (Pro / Admin only)
-document.getElementById("csvInput").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
+document.getElementById("csvInput")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
   if (!file) return;
+
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch(`${API_BASE}/api/upload-csv`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: formData
-  });
-
-  if (res.status === 403) {
-    alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock CSV Upload!");
-    return;
-  }
-  loadDashboard();
-});
-
-// 3. Sync External REST API (Pro / Admin only)
-async function syncExternalAPI() {
-  const res = await fetch("https://dummyjson.com/products?limit=3");
-  const json = await res.json();
-  const months = ["Jul", "Aug", "Sep"];
-
-  for (let i = 0; i < json.products.length; i++) {
-    const p = json.products[i];
-    const rev = Math.round(p.price * p.stock * 10);
-    const saveRes = await fetch(`${API_BASE}/api/ingest`, {
+  try {
+    const res = await fetch(`${API_BASE}/api/upload-csv`, {
       method: "POST",
-      headers: { ...authHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        month: months[i],
-        region: "Global",
-        channel: "API Partner",
-        revenue: rev,
-        profit: Math.round(rev * 0.35),
-        orders: p.stock * 3,
-        source: "External API"
-      })
+      headers: authHeaders(),
+      body: formData,
     });
 
-    if (saveRes.status === 403) {
-      alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock Live API Sync!");
+    if (res.status === 401) {
+      handleUnauthorized();
       return;
     }
+    if (res.status === 403) {
+      alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock CSV Upload!");
+      return;
+    }
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert(errData.detail || "CSV upload failed. Check your CSV columns.");
+      return;
+    }
+    await loadDashboard();
+  } catch {
+    alert("Could not reach backend server for CSV upload.");
+  } finally {
+    e.target.value = "";
   }
-  loadDashboard();
+});
+
+// 3. Sync Live External REST API via DummyJSON (Pro / Admin only)
+async function syncExternalAPI() {
+  try {
+    const res = await fetch("https://dummyjson.com/products?limit=3");
+    const json = await res.json();
+    const months = ["Jul", "Aug", "Sep"];
+
+    for (let i = 0; i < json.products.length; i++) {
+      const p = json.products[i];
+      const rev = Math.round(p.price * p.stock * 10);
+      const saveRes = await fetch(`${API_BASE}/api/ingest`, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          month: months[i],
+          region: "Global",
+          channel: "API Partner",
+          revenue: rev,
+          profit: Math.round(rev * 0.35),
+          orders: p.stock * 3,
+          source: "External API",
+        }),
+      });
+
+      if (saveRes.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      if (saveRes.status === 403) {
+        alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock Live API Sync!");
+        return;
+      }
+    }
+    await loadDashboard();
+  } catch {
+    alert("Could not sync live external API right now.");
+  }
 }
 
 // 4. Upgrade Subscription Plan
 async function upgradeToPro() {
-  const res = await fetch(`${API_BASE}/api/subscribe`, {
-    method: "POST",
-    headers: { ...authHeaders(), "Content-Type": "application/json" },
-    body: JSON.stringify({ plan: "Pro" })
-  });
-  const data = await res.json();
-  localStorage.setItem("token", data.token);
-  localStorage.setItem("plan", data.plan);
-  alert("🎉 Upgraded to Pro Plan! CSV Upload & Live API Sync unlocked.");
-  location.reload();
+  if (currentUser?.plan && currentUser.plan !== "Free") {
+    alert(`You are already on the ${currentUser.plan} Plan!`);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/subscribe`, {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ plan: "Pro" }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || "Could not upgrade plan.");
+      return;
+    }
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("plan", data.plan);
+    alert("🎉 Upgraded to Pro Plan! CSV Upload & Live API Sync unlocked.");
+    await loadDashboard();
+  } catch {
+    alert("Could not reach backend to upgrade plan.");
+  }
 }
 
-// 5. Logout
+// 5. Logout (Redirects cleanly to Landing Page)
 function logout() {
-  localStorage.clear();
-  window.location.href = "login.html";
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("plan");
+  sessionStorage.removeItem("token");
+  window.location.href = "/landing.html";
 }
 
-// 6. Render KPIs, Insights, Charts & Table
+// 6. Render KPIs, Insights, Upgraded Charts & Table
 function renderUI(kpis, records) {
-  document.getElementById("kpi-revenue").innerText = `$${kpis.total_revenue.toLocaleString()}`;
-  document.getElementById("kpi-profit").innerText = `$${kpis.total_profit.toLocaleString()}`;
+  document.getElementById("kpi-revenue").innerText = formatMoney(kpis.total_revenue);
+  document.getElementById("kpi-profit").innerText = formatMoney(kpis.total_profit);
   document.getElementById("kpi-margin").innerText = `Profit Margin: ${kpis.profit_margin}%`;
-  document.getElementById("kpi-orders").innerText = kpis.total_orders.toLocaleString();
-  document.getElementById("kpi-aov").innerText = `Avg Order Value: $${kpis.avg_order_value}`;
+  document.getElementById("kpi-orders").innerText = Number(kpis.total_orders || 0).toLocaleString("en-US");
+  document.getElementById("kpi-aov").innerText = `Avg Order Value: ${formatMoney(kpis.avg_order_value)}`;
 
   const channelMap = {};
-  records.forEach(r => channelMap[r.channel] = (channelMap[r.channel] || 0) + r.revenue);
+  records.forEach((r) => {
+    channelMap[r.channel] = (channelMap[r.channel] || 0) + Number(r.revenue || 0);
+  });
   const topChannel = Object.entries(channelMap).sort((a, b) => b[1] - a[1])[0] || ["N/A", 0];
   document.getElementById("kpi-top").innerText = topChannel[0];
 
-  const peak = records.reduce((max, r) => r.revenue > max.revenue ? r : max, records[0] || { month: "-", revenue: 0, source: "-" });
-  const insights = [
-    `Peak revenue recorded in <b>${peak.month}</b> at <b>$${peak.revenue.toLocaleString()}</b> (Source: ${peak.source}).`,
-    `<b>${topChannel[0]}</b> is the #1 channel, driving <b>${kpis.total_revenue ? ((topChannel[1] / kpis.total_revenue) * 100).toFixed(1) : 0}%</b> of total sales.`,
-    kpis.profit_margin >= 30
-      ? `Strong net margin of <b>${kpis.profit_margin}%</b> indicates healthy scaling potential.`
-      : `Net margin is <b>${kpis.profit_margin}%</b>—review channel acquisition costs.`
-  ];
-  document.getElementById("insightsList").innerHTML = insights.map(i => `<li>${i}</li>`).join("");
+  const insightsEl = document.getElementById("insightsList");
+  if (!records.length) {
+    insightsEl.innerHTML =
+      "<li>No records saved yet. Click <b>＋ Add Record</b> below to store your first permanent record.</li>";
+  } else {
+    const peak = records.reduce((max, r) => (r.revenue > max.revenue ? r : max), records[0]);
+    const topShare = kpis.total_revenue ? ((topChannel[1] / kpis.total_revenue) * 100).toFixed(1) : "0.0";
+    const insights = [
+      `Peak revenue recorded in <b>${escapeHtml(peak.month)}</b> at <b>${formatMoney(peak.revenue)}</b> (Source: ${escapeHtml(peak.source)}).`,
+      `<b>${escapeHtml(topChannel[0])}</b> is the #1 channel, driving <b>${topShare}%</b> of total sales.`,
+      kpis.profit_margin >= 30
+        ? `Strong net margin of <b>${kpis.profit_margin}%</b> indicates healthy scaling potential.`
+        : `Net margin is <b>${kpis.profit_margin}%</b>—review channel acquisition costs.`,
+    ];
+    insightsEl.innerHTML = insights.map((i) => `<li>${i}</li>`).join("");
+  }
+
+  renderTrendChart(records);
+  renderChannelChart(channelMap);
+  renderTable(records);
+}
+
+function renderTrendChart(records) {
+  const canvas = document.getElementById("trendChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
 
   if (trendChartInstance) trendChartInstance.destroy();
-  trendChartInstance = new Chart(document.getElementById("trendChart"), {
+
+  const revGradient = ctx.createLinearGradient(0, 0, 0, 300);
+  revGradient.addColorStop(0, "rgba(34, 211, 238, 0.42)");
+  revGradient.addColorStop(0.65, "rgba(34, 211, 238, 0.08)");
+  revGradient.addColorStop(1, "rgba(34, 211, 238, 0.0)");
+
+  const profGradient = ctx.createLinearGradient(0, 0, 0, 300);
+  profGradient.addColorStop(0, "rgba(129, 140, 248, 0.42)");
+  profGradient.addColorStop(0.65, "rgba(129, 140, 248, 0.08)");
+  profGradient.addColorStop(1, "rgba(129, 140, 248, 0.0)");
+
+  trendChartInstance = new Chart(ctx, {
     type: "line",
     data: {
-      labels: records.map(r => r.month),
+      labels: records.map((r) => r.month),
       datasets: [
-        { label: "Revenue ($)", data: records.map(r => r.revenue), borderColor: "#22d3ee", backgroundColor: "rgba(34,211,238,0.12)", fill: true, tension: 0.35 , pointRadius: 4, pointHoverRadius: 7, pointHitRadius: 20},
-        { label: "Profit ($)", data: records.map(r => r.profit), borderColor: "#818cf8", backgroundColor: "rgba(129,140,248,0.12)", fill: true, tension: 0.35 , pointRadius: 4, pointHoverRadius: 7, pointHitRadius: 20 }
-      ]
+        {
+          label: "Revenue ($)",
+          data: records.map((r) => Number(r.revenue || 0)),
+          borderColor: "#22d3ee",
+          backgroundColor: revGradient,
+          borderWidth: 3,
+          fill: true,
+          tension: 0.42,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointHitRadius: 20,
+          pointBackgroundColor: "#0f172a",
+          pointBorderColor: "#22d3ee",
+          pointBorderWidth: 2.5,
+          pointHoverBackgroundColor: "#22d3ee",
+          pointHoverBorderColor: "#ffffff",
+        },
+        {
+          label: "Profit ($)",
+          data: records.map((r) => Number(r.profit || 0)),
+          borderColor: "#818cf8",
+          backgroundColor: profGradient,
+          borderWidth: 3,
+          fill: true,
+          tension: 0.42,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointHitRadius: 20,
+          pointBackgroundColor: "#0f172a",
+          pointBorderColor: "#818cf8",
+          pointBorderWidth: 2.5,
+          pointHoverBackgroundColor: "#818cf8",
+          pointHoverBorderColor: "#ffffff",
+        },
+      ],
     },
-    options: { plugins: { legend: { labels: { color: "#cbd5e1" } } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } }, interaction: { mode: "index", intersect: false } }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          position: "top",
+          align: "end",
+          labels: {
+            color: "#cbd5e1",
+            usePointStyle: true,
+            pointStyle: "circle",
+            boxWidth: 8,
+            padding: 18,
+            font: { size: 12, weight: "600" },
+          },
+        },
+        tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.95)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(56, 189, 248, 0.35)",
+          borderWidth: 1,
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: (ctxItem) => ` ${ctxItem.dataset.label}: ${formatMoney(ctxItem.parsed.y)}`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: "rgba(148, 163, 184, 0.08)", drawBorder: false },
+          ticks: { color: "#94a3b8", font: { size: 12, weight: "500" } },
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: "rgba(148, 163, 184, 0.12)", borderDash: [4, 4], drawBorder: false },
+          ticks: {
+            color: "#94a3b8",
+            font: { size: 11 },
+            callback: (val) => `$${Number(val).toLocaleString("en-US")}`,
+          },
+        },
+      },
+    },
   });
+}
+
+function renderChannelChart(channelMap) {
+  const canvas = document.getElementById("channelChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
 
   if (channelChartInstance) channelChartInstance.destroy();
-  channelChartInstance = new Chart(document.getElementById("channelChart"), {
+
+  const labels = Object.keys(channelMap);
+  const values = Object.values(channelMap);
+  const totalSum = values.reduce((a, b) => a + b, 0);
+  const palette = ["#22d3ee", "#818cf8", "#34d399", "#fbbf24", "#f472b6", "#a78bfa"];
+
+  channelChartInstance = new Chart(ctx, {
     type: "doughnut",
     data: {
-      labels: Object.keys(channelMap),
-      datasets: [{ data: Object.values(channelMap), backgroundColor: ["#22d3ee", "#818cf8", "#34d399", "#fbbf24", "#f472b6"], borderWidth: 0 }]
+      labels: labels.length ? labels : ["No Data"],
+      datasets: [
+        {
+          data: values.length ? values : [1],
+          backgroundColor: labels.length ? palette.slice(0, labels.length) : ["#1e293b"],
+          borderColor: "#061229",
+          borderWidth: 4,
+          borderRadius: 8,
+          hoverOffset: 10,
+        },
+      ],
     },
-    options: { plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } } }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "66%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            color: "#cbd5e1",
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 16,
+            font: { size: 12, weight: "500" },
+          },
+        },
+        tooltip: {
+          backgroundColor: "rgba(15, 23, 42, 0.95)",
+          titleColor: "#f8fafc",
+          bodyColor: "#cbd5e1",
+          borderColor: "rgba(56, 189, 248, 0.35)",
+          borderWidth: 1,
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            label: (ctxItem) => {
+              if (!labels.length) return " No records yet";
+              const val = ctxItem.parsed;
+              const pct = totalSum ? ((val / totalSum) * 100).toFixed(1) : "0.0";
+              return ` ${ctxItem.label}: ${formatMoney(val)} (${pct}%)`;
+            },
+          },
+        },
+      },
+    },
   });
- 
-  document.getElementById("recordCount").innerText = `${records.length} records`;
-  document.getElementById("dataTable").innerHTML = records.map(r => `
-    <tr class="hover:bg-slate-800/50">
-      <td class="py-2.5 font-medium">${r.month}</td>
-      <td class="py-2.5">${r.region}</td>
-      <td class="py-2.5">${r.channel}</td>
-      <td class="py-2.5 text-cyan-300">$${r.revenue.toLocaleString()}</td>
-      <td class="py-2.5 text-emerald-300">$${r.profit.toLocaleString()}</td>
-      <td class="py-2.5">${r.orders}</td>
-      <td class="py-2.5"><span class="text-xs px-2 py-0.5 rounded bg-slate-700">${r.source}</span></td>
-    </tr>
-  `).join("");
 }
 
+function renderTable(records) {
+  const countEl = document.getElementById("recordCount");
+  if (countEl) {
+    countEl.innerText = `${records.length} record${records.length === 1 ? "" : "s"}`;
+  }
+
+  const tbody = document.getElementById("dataTable");
+  if (!tbody) return;
+
+  if (!records.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="py-8 text-center text-slate-400">
+          No records found. Click <b>＋ Add Record</b> to create your first entry.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = records
+    .map(
+      (r) => `
+      <tr class="hover:bg-slate-800/50 transition-colors">
+        <td class="py-3 px-2 font-semibold text-white">${escapeHtml(r.month)}</td>
+        <td class="py-3 px-2 text-slate-300">${escapeHtml(r.region)}</td>
+        <td class="py-3 px-2 text-slate-200">${escapeHtml(r.channel)}</td>
+        <td class="py-3 px-2 font-medium text-cyan-300">${formatMoney(r.revenue)}</td>
+        <td class="py-3 px-2 font-medium text-emerald-300">${formatMoney(r.profit)}</td>
+        <td class="py-3 px-2 text-slate-300">${Number(r.orders || 0).toLocaleString("en-US")}</td>
+        <td class="py-3 px-2">
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-cyan-300">
+            ${escapeHtml(r.source || "Cloud DB")}
+          </span>
+        </td>
+        <td class="py-3 px-2 text-right whitespace-nowrap">
+          <button
+            type="button"
+            onclick="openEditModal(${r.id})"
+            class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mr-1.5 transition-colors"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onclick="deleteRecord(${r.id})"
+            class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-semibold transition-colors"
+          >
+            Delete
+          </button>
+        </td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+// 7. Permanent Private User CRUD (Add / Edit / Delete)
+function openAddModal() {
+  document.getElementById("modalTitle").textContent = "Add New Record";
+  document.getElementById("saveRecordBtn").textContent = "Save Record";
+  document.getElementById("editRecordId").value = "";
+  document.getElementById("recordForm").reset();
+  document.getElementById("recordFormMsg").textContent = "";
+  document.getElementById("recordModal").classList.remove("hidden");
+}
+
+function openEditModal(recordId) {
+  const rec = currentRecords.find((r) => r.id === recordId);
+  if (!rec) return;
+
+  document.getElementById("modalTitle").textContent = `Edit Record (${rec.month})`;
+  document.getElementById("saveRecordBtn").textContent = "Update Record";
+  document.getElementById("editRecordId").value = rec.id;
+  document.getElementById("recMonth").value = rec.month;
+  document.getElementById("recRegion").value = rec.region;
+  document.getElementById("recChannel").value = rec.channel;
+  document.getElementById("recRevenue").value = rec.revenue;
+  document.getElementById("recProfit").value = rec.profit;
+  document.getElementById("recOrders").value = rec.orders;
+  document.getElementById("recordFormMsg").textContent = "";
+  document.getElementById("recordModal").classList.remove("hidden");
+}
+
+function closeRecordModal() {
+  document.getElementById("recordModal").classList.add("hidden");
+}
+
+async function saveRecord(event) {
+  event.preventDefault();
+  const editId = document.getElementById("editRecordId").value;
+  const msgEl = document.getElementById("recordFormMsg");
+
+  const payload = {
+    month: document.getElementById("recMonth").value.trim(),
+    region: document.getElementById("recRegion").value,
+    channel: document.getElementById("recChannel").value.trim(),
+    revenue: parseFloat(document.getElementById("recRevenue").value),
+    profit: parseFloat(document.getElementById("recProfit").value),
+    orders: parseInt(document.getElementById("recOrders").value, 10),
+    source: "Manual",
+  };
+
+  msgEl.className = "text-xs text-center text-cyan-300";
+  msgEl.textContent = editId ? "Updating record..." : "Saving to Neon Cloud DB...";
+
+  const url = editId ? `${API_BASE}/api/records/${editId}` : `${API_BASE}/api/records`;
+  const method = editId ? "PUT" : "POST";
+
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(payload),
+    });
+
+    if (res.status === 401) {
+      handleUnauthorized();
+      return;
+    }
+
+    const data = await res.json();
+    if (!res.ok) {
+      msgEl.className = "text-xs text-center text-rose-400";
+      msgEl.textContent = data.detail || "Could not save record.";
+      return;
+    }
+
+    closeRecordModal();
+    await loadDashboard();
+  } catch {
+    msgEl.className = "text-xs text-center text-rose-400";
+    msgEl.textContent = "Server error while saving record.";
+  }
+}
+
+async function deleteRecord(recordId) {
+  if (!confirm("Delete this record permanently from your Neon cloud database?")) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/records/${recordId}`, {
+      method: "DELETE",
+      headers: authHeaders(),
+    });
+
+    if (res.status === 401) {
+      handleUnauthorized();
+      return;
+    }
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || "Unable to delete record.");
+      return;
+    }
+
+    await loadDashboard();
+  } catch {
+    alert("Server error while deleting record.");
+  }
+}
+
+// 8. Export Report JSON
 function exportReport() {
   const blob = new Blob([JSON.stringify(currentRecords, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = "AetherIQ_Report.json";
   a.click();
+  URL.revokeObjectURL(url);
 }
 
-loadDashboard();
+// 9. AI Chat Widget (JWT-Secured so AI reads only the logged-in user's records)
 function toggleAIChat() {
   const box = document.getElementById("ai-chat-box");
-  box.style.display = box.style.display === "none" ? "block" : "none";
+  if (!box) return;
+  if (box.classList.contains("hidden") || box.style.display === "none") {
+    box.classList.remove("hidden");
+    box.style.display = "block";
+  } else {
+    box.classList.add("hidden");
+    box.style.display = "none";
+  }
 }
 
 async function sendAIMessage() {
@@ -199,22 +614,41 @@ async function sendAIMessage() {
   const text = input.value.trim();
   if (!text) return;
 
-  messages.innerHTML += `<div style="align-self:flex-end; background:#2563eb; color:#fff; padding:8px 10px; border-radius:8px; max-width:85%;">${text}</div>`;
+  messages.innerHTML += `
+    <div class="self-end bg-cyan-600/80 text-white px-3 py-2 rounded-xl max-w-[85%]">
+      ${escapeHtml(text)}
+    </div>
+  `;
   input.value = "";
+
   const loadingId = "ai-load-" + Date.now();
-  messages.innerHTML += `<div id="${loadingId}" style="background:#1e293b; color:#94a3b8; padding:8px 10px; border-radius:8px;">Thinking...</div>`;
+  messages.innerHTML += `
+    <div id="${loadingId}" class="bg-slate-800/90 border border-slate-700/70 px-3 py-2 rounded-xl text-slate-400">
+      Thinking...
+    </div>
+  `;
   messages.scrollTop = messages.scrollHeight;
 
   try {
-    const res = await fetch("/api/ai-chat", {
+    const res = await fetch(`${API_BASE}/api/ai-chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ message: text }),
     });
     const data = await res.json();
-    document.getElementById(loadingId).innerText = data.reply || "No response received.";
-  } catch (err) {
-    document.getElementById(loadingId).innerText = "Error connecting to AI assistant.";
+    const el = document.getElementById(loadingId);
+    if (el) {
+      el.className = "bg-slate-800/90 border border-cyan-400/25 px-3 py-2 rounded-xl text-slate-200";
+      el.innerText = data.reply || "No response received.";
+    }
+  } catch {
+    const el = document.getElementById(loadingId);
+    if (el) {
+      el.className = "bg-rose-900/50 border border-rose-500/30 px-3 py-2 rounded-xl text-rose-200";
+      el.innerText = "Error connecting to AI assistant.";
+    }
   }
   messages.scrollTop = messages.scrollHeight;
 }
+
+window.addEventListener("DOMContentLoaded", loadDashboard);
