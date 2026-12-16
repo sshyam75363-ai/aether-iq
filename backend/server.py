@@ -361,9 +361,11 @@ def delete_record(record_id: int, admin: dict = Depends(require_admin)):
         conn.execute("DELETE FROM metrics WHERE id = ?", (record_id,))
     log_audit(admin["username"], f"Deleted record ID #{record_id}")
     return {"status": "deleted"}
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
 @app.get("/")
 def serve_root():
-    return FileResponse("frontend/landing.html")
+    return FileResponse("../frontend/landing.html")
+
 app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
