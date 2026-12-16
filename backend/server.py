@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 import sqlite3, csv, io, hashlib, secrets, jwt
+import psycopg
 from contextlib import contextmanager
 app = FastAPI(title="AetherIQ Enterprise Secured API")
 
@@ -18,31 +19,83 @@ app.add_middleware(
 )
 
 DB = "aetheriq.db"
-SECRET_KEY = "aetheriq-super-secret-jwt-key-change-in-prod"
+SECRET_KEY = os.environ.get("SECRET_KEY", "aetheriq-permanent-secret-2026")
 ALGORITHM = "HS256"
+DATABASE_URL = os.environ.get("DATABASE_URL")
+class HybridRow(dict):
+    def __init__(self, cols, vals):
+        super().__init__(zip(cols, vals))
+        self._vals = vals
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._vals[key]
+        return super().__getitem__(key)
+
+class CloudCursor:
+    def __init__(self, cur, is_pg):
+        self.cur = cur
+        self.is_pg = is_pg
+        self.lastrowid = None
+
+    def _wrap(self, row):
+        if row is None or not self.is_pg:
+            return row
+        cols = [desc[0] for desc in self.cur.description]
+        return HybridRow(cols, row)
+
+    def fetchall(self):
+        rows = self.cur.fetchall()
+        return [self._wrap(r) for r in rows] if self.is_pg else rows
+
+    def fetchone(self):
+        return self._wrap(self.cur.fetchone())
+
+class CloudConn:
+    def __init__(self):
+        self.is_pg = bool(DATABASE_URL)
+        if self.is_pg:
+            clean_url = DATABASE_URL.replace("&channel_binding=require", "").replace("?channel_binding=require", "")
+            self.conn = psycopg.connect(clean_url)
+        else:
+            self.conn = sqlite3.connect(DB, timeout=5.0)
+            self.conn.row_factory = sqlite3.Row
+
+    def execute(self, query, params=()):
+        if self.is_pg:
+            q_upper = query.strip().upper()
+            if q_upper.startswith("PRAGMA"):
+                return self
+            if q_upper == "BEGIN IMMEDIATE":
+                query = "BEGIN"
+            query = query.replace("?", "%s")
+            query = query.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+            if "INSERT OR IGNORE" in query:
+                query = query.replace("INSERT OR IGNORE", "INSERT") + " ON CONFLICT DO NOTHING"
+            cur = self.conn.cursor()
+            cur.execute(query, params)
+            return CloudCursor(cur, True)
+        return self.conn.execute(query, params)
+
+    def commit(self):
+        self.conn.commit()
+
+    def close(self):
+        self.conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is None:
+            self.conn.commit()
+        else:
+            self.conn.rollback()
+        self.conn.close()
 @contextmanager
 def acid_transaction():
-    # isolation_level=None lets us control BEGIN/COMMIT/ROLLBACK manually
-    conn = sqlite3.connect(DB, timeout=5.0, isolation_level=None)
-    conn.row_factory = sqlite3.Row
-    try:
-        # Enforce Durability, Concurrency (WAL), and Foreign Key Consistency
-        conn.execute("PRAGMA journal_mode = WAL;")
-        conn.execute("PRAGMA synchronous = NORMAL;")
-        conn.execute("PRAGMA busy_timeout = 5000;")
-        conn.execute("PRAGMA foreign_keys = ON;")
-
-        # Isolation: Lock writes immediately to prevent race conditions
-        conn.execute("BEGIN IMMEDIATE;")
+    with CloudConn() as conn:
         yield conn
-        # Atomicity & Durability: Commit all steps together
-        conn.execute("COMMIT;")
-    except Exception:
-        # Atomicity: Undo everything if ANY step fails
-        conn.execute("ROLLBACK;")
-        raise
-    finally:
-        conn.close()
 # --- SECURITY HELPERS (Salted PBKDF2 Hashing & JWT) ---
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
@@ -59,7 +112,6 @@ def create_token(username: str, role: str, plan: str) -> str:
         "sub": username,
         "role": role,
         "plan": plan,
-        "exp": datetime.now(timezone.utc) + timedelta(hours=6),
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
@@ -254,6 +306,7 @@ async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_
 # --- ADMIN ONLY ROUTES ---
 class ChatRequest(BaseModel):
     message: str
+
 @app.post("/api/ai-chat")
 async def ai_chat(req: ChatRequest):
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -267,26 +320,31 @@ async def ai_chat(req: ChatRequest):
             ).fetchall()
 
         records_text = "\n".join(
-            [f"{r[0]} | {r[1]} | {r[2]} | Revenue: ${r[3]} | Profit: ${r[4]} | Orders: {r[5]} | Source: {r[6]}" for r in rows]
+            [f"{r[0]} | {r[1]} | {r[2]} | Rev: ${r[3]} | Profit: ${r[4]} | Orders: {r[5]} | Source: {r[6]}" for r in rows]
         )
 
         client = genai.Client(api_key=api_key)
-        last_error = ""
-        for model_name in ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash"]:
+        models_to_try = [
+            ("gemini-3.5-flash-lite", "MINIMAL"),
+            ("gemini-4-hydrogen", "LOW"),
+        ]
+
+        for model_name, level in models_to_try:
             try:
                 response = client.models.generate_content(
                     model=model_name,
-                    contents=f"Dashboard Data:\n{records_text}\n\nQuestion: {req.message}",
+                    contents=f"Data:\n{records_text}\n\nQuestion: {req.message}",
                     config=types.GenerateContentConfig(
-                        system_instruction="You are AetherIQ AI, a concise business data assistant. Answer using only the dashboard data provided in 2 to 4 clear sentences.",
+                        system_instruction="You are AetherIQ AI. Answer concisely in 2 to 3 sentences using only the dashboard records provided.",
+                        max_output_tokens=200,
+                        thinking_config=types.ThinkingConfig(thinking_level=level),
                     ),
                 )
                 return {"reply": response.text}
-            except Exception as model_err:
-                last_error = str(model_err)
+            except Exception:
                 continue
 
-        return {"reply": f"Models are temporarily busy. Please try again in a few seconds. ({last_error})"}
+        return {"reply": "AI is momentarily busy. Please click Send once more."}
     except Exception as e:
         return {"reply": f"AI Error: {str(e)}"}
 @app.get("/api/admin/overview")
