@@ -1,90 +1,42 @@
-(function () {
-  // Create full-screen canvas behind the UI
-  const canvas = document.createElement("canvas");
-  canvas.id = "mathBgCanvas";
-  Object.assign(canvas.style, {
-    position: "fixed",
-    inset: "0",
-    width: "100vw",
-    height: "100vh",
-    zIndex: "-1",
-    pointerEvents: "none",
-  });
+(function initGlobalAetherSymbols() {
+  function mountSymbols() {
+    if (document.getElementById("aetherBgSymbols")) return;
 
-  // Push existing .bg-animated layer behind the canvas so symbols stay visible
-  const existingBg = document.querySelector(".bg-animated");
-  if (existingBg) existingBg.style.zIndex = "-2";
-  document.body.prepend(canvas);
+    const layer = document.createElement("div");
+    layer.id = "aetherBgSymbols";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.position = "fixed";
+    layer.style.inset = "0";
+    layer.style.zIndex = "0";
+    layer.style.pointerEvents = "none";
+    layer.style.overflow = "hidden";
 
-  const ctx = canvas.getContext("2d");
-  const symbols = [
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    "+", "−", "×", "÷", "%", "=", "∑", "π", "Δ", "√", "∞"
-  ];
-  const colors = [
-    "rgba(34, 211, 238, ",   // Cyan (AetherIQ theme)
-    "rgba(129, 140, 248, ",  // Indigo
-    "rgba(148, 163, 184, "   // Soft Slate
-  ];
+    const symbols = ["📊", "📈", "∑", "%", "₹", "$", "◈", "⬡", "↗", "⚡"];
 
-  let particles = [];
-  const COUNT = 55;
+    for (let i = 0; i < 24; i++) {
+      const span = document.createElement("span");
+      span.className = "aether-global-symbol";
+      span.textContent = symbols[i % symbols.length];
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+      const isCyan = i % 2 === 0;
+      span.style.color = isCyan ? "#38bdf8" : "#818cf8";
+      span.style.textShadow = isCyan
+        ? "0 0 14px rgba(56, 189, 248, 0.55)"
+        : "0 0 14px rgba(129, 140, 248, 0.55)";
+      span.style.left = `${(i * 4.2 + Math.random() * 4) % 96}%`;
+      span.style.fontSize = `${16 + (i % 4) * 5}px`;
+      span.style.animationDuration = `${12 + (i % 7) * 2.5}s`;
+      span.style.animationDelay = `-${(i * 1.7) % 14}s`;
 
-  function createParticle(startAtBottom = false) {
-    return {
-      text: symbols[Math.floor(Math.random() * symbols.length)],
-      x: Math.random() * canvas.width,
-      y: startAtBottom ? canvas.height + 30 : Math.random() * canvas.height,
-      size: 14 + Math.random() * 20,
-      speedY: 0.35 + Math.random() * 0.75,
-      swayAmp: 0.2 + Math.random() * 0.5,
-      swayPhase: Math.random() * Math.PI * 2,
-      angle: (Math.random() - 0.5) * 0.6,
-      spin: (Math.random() - 0.5) * 0.004,
-      opacity: 0.12 + Math.random() * 0.22,
-      color: colors[Math.floor(Math.random() * colors.length)]
-    };
-  }
-
-  function init() {
-    resize();
-    particles = Array.from({ length: COUNT }, () => createParticle(false));
-  }
-
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.y -= p.speedY;
-      p.swayPhase += 0.015;
-      p.x += Math.sin(p.swayPhase) * p.swayAmp;
-      p.angle += p.spin;
-
-      // Respawn at the bottom once it drifts off the top
-      if (p.y < -40) {
-        particles[i] = createParticle(true);
-        continue;
-      }
-
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.angle);
-      ctx.font = `600 ${p.size}px "Segoe UI", system-ui, sans-serif`;
-      ctx.fillStyle = `${p.color}${p.opacity})`;
-      ctx.fillText(p.text, 0, 0);
-      ctx.restore();
+      layer.appendChild(span);
     }
 
-    requestAnimationFrame(animate);
+    document.body.prepend(layer);
   }
 
-  window.addEventListener("resize", resize);
-  init();
-  animate();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountSymbols);
+  } else {
+    mountSymbols();
+  }
 })();
