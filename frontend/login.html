@@ -3,232 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherIQ — Secure Login</title>
+  <title>Sign In — AetherIQ</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    /* Custom Background Photo with Dark Overlay */
-    .photo-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        linear-gradient(135deg, rgba(2, 6, 23, 0.78), rgba(15, 23, 42, 0.72)),
-        url("bg.jpg") center / cover no-repeat;
-      transform: scale(1.03);
-      animation: subtleZoom 18s ease-in-out infinite alternate;
-    }
-
-    @keyframes subtleZoom {
-      from { transform: scale(1.02); }
-      to   { transform: scale(1.08); }
-    }
-
-    /* Splash Intro Screen */
-    #splashScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    #splashScreen.hide {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
-    }
-
-    .logo-pulse {
-      animation: logoPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-                 logoGlow 2s ease-in-out infinite alternate;
-    }
-
-    @keyframes logoPop {
-      0%   { opacity: 0; transform: scale(0.6) translateY(15px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    @keyframes logoGlow {
-      from { filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.55)); }
-      to   { filter: drop-shadow(0 0 28px rgba(129, 140, 248, 0.9)); }
-    }
-
-    .loader-bar {
-      width: 0%;
-      animation: loadFill 1.9s ease-out forwards;
-    }
-
-    @keyframes loadFill {
-      0%   { width: 0%; }
-      100% { width: 100%; }
-    }
-
-    /* Login Card Entrance */
-    #loginCard {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-    #loginCard.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 overflow-hidden">
-  <!-- Background Photo Layer -->
-  <div class="photo-bg"></div>
+<body class="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
 
-  <!-- Pre-Login Animated Logo Splash Screen -->
-  <div id="splashScreen">
-    <div class="logo-pulse flex flex-col items-center">
-      <!-- To use your own image instead of this SVG, uncomment the next line and delete the <svg> block -->
-      <!-- <img src="logo.png" alt="AetherIQ Logo" class="w-24 h-24 object-contain mb-4 rounded-2xl" /> -->
-      <svg class="w-20 h-20 mb-4" viewBox="0 0 100 100" fill="none">
-        <defs>
-          <linearGradient id="aetherGrad" x1="0" y1="0" x2="100" y2="100">
-            <stop offset="0%" stop-color="#22d3ee" />
-            <stop offset="100%" stop-color="#818cf8" />
-          </linearGradient>
-        </defs>
-        <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" stroke="url(#aetherGrad)" stroke-width="4" fill="rgba(15,23,42,0.8)" />
-        <path d="M54 22L30 55H48L44 78L70 44H52L54 22Z" fill="url(#aetherGrad)" />
-      </svg>
+  <div class="sm:mx-auto sm:w-full sm:max-w-md text-center">
+    <a href="/landing.html" class="inline-flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17v-5m6 5V7m6 10v-8m6 8V4" />
+        </svg>
+      </div>
+      <span class="text-2xl font-extrabold text-slate-900">AetherIQ</span>
+    </a>
+    <h2 class="mt-5 text-2xl font-extrabold text-slate-900">Welcome back</h2>
+    <p class="mt-1.5 text-sm text-slate-500">Sign in to your business analytics workspace</p>
+  </div>
 
-      <h1 class="text-4xl font-extrabold tracking-wide bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-        AetherIQ
-      </h1>
-      <p class="text-slate-400 text-xs uppercase tracking-widest mt-2">
-        Initializing Encrypted Analytics Portal...
-      </p>
-    </div>
+  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="bg-white py-8 px-6 sm:px-10 shadow-xl shadow-slate-200/70 rounded-2xl border border-slate-200">
+      <form id="loginForm" class="space-y-5">
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
+          <input id="email" type="text" required placeholder="you@company.com"
+            class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
 
-    <!-- Animated Progress Bar -->
-    <div class="w-56 h-1 bg-slate-800 rounded-full overflow-hidden mt-6">
-      <div class="loader-bar h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full"></div>
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
+          <div class="relative mt-1.5">
+            <input id="password" type="password" required placeholder="Enter your password"
+              class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <button type="button" onclick="togglePwd('password', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-indigo-600">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember Me + Forgot Password -->
+        <div class="flex items-center justify-between text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+            <input id="rememberMe" type="checkbox" checked
+              class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Remember Me</span>
+          </label>
+          <button type="button" onclick="openForgotModal()" class="font-semibold text-indigo-600 hover:text-indigo-500">
+            Forgot Password?
+          </button>
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-semibold text-sm transition shadow-sm">
+          Login
+        </button>
+
+        <p id="msg" class="text-center text-sm min-h-[20px]"></p>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center text-sm text-slate-600">
+        Don&apos;t have an account?
+        <a href="/register.html" class="font-semibold text-indigo-600 hover:text-indigo-500">Create an account</a>
+      </div>
     </div>
   </div>
 
-  <!-- Main Login Card -->
-  <div id="loginCard" class="glass w-full max-w-md rounded-2xl p-8 space-y-6 border border-white/10 shadow-2xl">
-    <div class="text-center space-y-2">
-      <!-- Small Logo above Title -->
-      <div class="flex justify-center">
-        <!-- <img src="logo.png" alt="AetherIQ Logo" class="w-12 h-12 object-contain rounded-xl" /> -->
-        <svg class="w-11 h-11" viewBox="0 0 100 100" fill="none">
-          <polygon points="50,5 93,28 93,72 50,95 7,72 7,28" stroke="#22d3ee" stroke-width="5" fill="rgba(15,23,42,0.6)" />
-          <path d="M54 22L30 55H48L44 78L70 44H52L54 22Z" fill="#22d3ee" />
-        </svg>
+  <!-- Forgot Password Modal -->
+  <div id="forgotModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Reset Password</h3>
+        <button onclick="closeForgotModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
       </div>
-      <h1 class="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-        AetherIQ
-      </h1>
-      <p class="text-slate-300 text-xs">JWT Authenticated • Encrypted Business Analytics</p>
+      <p class="text-xs text-slate-500 mb-4">Enter your registered email address and choose a new password.</p>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Email</label>
+          <input id="resetEmail" type="email" placeholder="you@company.com"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+          <input id="resetNewPwd" type="password" placeholder="At least 8 characters"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <button type="button" onclick="submitForgotPassword()"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">
+          Update Password
+        </button>
+        <p id="resetMsg" class="text-center text-xs min-h-[18px]"></p>
+      </div>
     </div>
-
-    <div class="space-y-4">
-      <input
-        id="username"
-        type="text"
-        placeholder="Username"
-        class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-4 py-2.5 text-sm text-white"
-      />
-      <div style="position: relative;">
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        style="padding-right: 42px;"
-        class="w-full bg-slate-900/75 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-4 py-2.5 text-sm text-white"
-      />
-      <button
-        type="button"
-        onclick="const p = document.getElementById('password'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; this.textContent = show ? '🙈' : '👁️';"
-        style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #38bdf8; cursor: pointer; font-size: 16px;"
-        aria-label="Show or hide password"
-      >👁️</button>
-    </div>
-    </div>
-
-    <div class="flex gap-3">
-      <button onclick="authenticate('login')" class="btn-cyan flex-1 py-2.5 font-semibold">
-        🔐 Sign In
-      </button>
-      <button onclick="authenticate('register')" class="btn-primary flex-1 py-2.5 font-semibold">
-        ✨ Register
-      </button>
-    </div>
-
-    <p id="msg" class="text-center text-sm text-rose-400 min-h-[20px]"></p>
   </div>
 
   <script>
-    const API_BASE = window.location.origin;
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === "password" ? "text" : "password";
+      btn.innerText = inp.type === "password" ? "Show" : "Hide";
+    }
 
-    // Play splash animation for 2.1 seconds, then reveal login card
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        document.getElementById("splashScreen").classList.add("hide");
-        document.getElementById("loginCard").classList.add("show");
-      }, 2100);
-    });
+    function openForgotModal() {
+      document.getElementById("resetEmail").value = document.getElementById("email").value;
+      document.getElementById("forgotModal").classList.remove("hidden");
+    }
 
-    async function authenticate(mode) {
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-      const msg = document.getElementById("msg");
+    function closeForgotModal() {
+      document.getElementById("forgotModal").classList.add("hidden");
+    }
 
-      if (!username || !password) {
-        msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
-        msg.innerText = "Please enter both username and password.";
+    async function submitForgotPassword() {
+      const email = document.getElementById("resetEmail").value.trim();
+      const new_password = document.getElementById("resetNewPwd").value;
+      const resetMsg = document.getElementById("resetMsg");
+      if (!email || new_password.length < 6) {
+        resetMsg.className = "text-center text-xs text-rose-600";
+        resetMsg.innerText = "Enter your email and a password of at least 6 characters.";
         return;
       }
-
       try {
-        const res = await fetch(`${API_BASE}/api/${mode}`, {
+        const res = await fetch("/api/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify({ email, new_password })
         });
         const data = await res.json();
-
         if (!res.ok) {
-          msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
-          msg.innerText = data.detail || "Authentication failed.";
+          resetMsg.className = "text-center text-xs text-rose-600";
+          resetMsg.innerText = data.detail || "Could not reset password.";
+        } else {
+          resetMsg.className = "text-center text-xs text-emerald-600 font-semibold";
+          resetMsg.innerText = "Password updated! You can now sign in.";
+          setTimeout(closeForgotModal, 1200);
+        }
+      } catch {
+        resetMsg.className = "text-center text-xs text-rose-600";
+        resetMsg.innerText = "Server unreachable.";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const remember = document.getElementById("rememberMe").checked;
+      const msg = document.getElementById("msg");
+
+      msg.className = "text-center text-sm text-slate-500";
+      msg.innerText = "Signing in...";
+
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.className = "text-center text-sm text-rose-600 font-medium";
+          msg.innerText = data.detail || "Invalid email or password.";
           return;
         }
 
-        if (data.token) {
-          localStorage.setItem("token", data.token);
-          localStorage.setItem("role", data.role);
-          localStorage.setItem("plan", data.plan);
-          localStorage.setItem("remembered_username", username);
-          window.location.href = "index.html";
+        const storage = remember ? localStorage : sessionStorage;
+        storage.setItem("token", data.token);
+        storage.setItem("role", data.role);
+        storage.setItem("plan", data.plan);
+        if (remember) {
+          localStorage.setItem("remembered_email", email);
         } else {
-          msg.className = "text-center text-sm text-emerald-400 min-h-[20px]";
-          msg.innerText = "Account created! Click Sign In to continue.";
+          localStorage.removeItem("remembered_email");
         }
-      } catch (err) {
-        msg.className = "text-center text-sm text-rose-400 min-h-[20px]";
+        window.location.href = "/index.html";
+      } catch {
+        msg.className = "text-center text-sm text-rose-600";
         msg.innerText = "Cannot reach backend server.";
       }
-    }
-    if (localStorage.getItem("token")) {
-  window.location.href = "index.html";
-}
+    });
 
-window.addEventListener("DOMContentLoaded", () => {
-  const savedUser = localStorage.getItem("remembered_username");
-  const userInput = document.getElementById("username");
-  if (savedUser && userInput) userInput.value = savedUser;
-});
+    if (localStorage.getItem("token") || sessionStorage.getItem("token")) {
+      window.location.href = "/index.html";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedEmail = localStorage.getItem("remembered_email");
+      if (savedEmail) document.getElementById("email").value = savedEmail;
+    });
   </script>
-  <script src="math-bg.js"></script>
 </body>
 </html>
