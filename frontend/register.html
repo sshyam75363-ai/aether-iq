@@ -120,7 +120,17 @@
       }
       checkMatch();
     }
-
+    function extractErrorMessage(data, fallback) {
+  if (!data) return fallback;
+  if (typeof data.detail === "string") return data.detail;
+  if (Array.isArray(data.detail)) {
+    return data.detail.map(err => `${err.loc?.slice(-1)[0] || "Field"}: ${err.msg}`).join(", ");
+  }
+  if (typeof data.detail === "object") {
+    return data.detail.message || JSON.stringify(data.detail);
+  }
+  return data.message || fallback;
+}
     function checkMatch() {
       const p1 = document.getElementById("password").value;
       const p2 = document.getElementById("confirmPassword").value;
@@ -167,7 +177,7 @@
         const data = await res.json();
         if (!res.ok) {
           msg.className = "text-center text-sm text-rose-600 font-medium";
-          msg.innerText = data.detail || "Registration failed.";
+          msg.innerText = extractErrorMessage(data, "Registration failed. Please try again.");
           return;
         }
 
