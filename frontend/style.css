@@ -21,15 +21,20 @@ body {
 
 /* Ensure all dashboard UI stays cleanly above floating background symbols */
 header,
-main,
-#recordModal,
-#ai-chat-widget {
+main {
   position: relative;
   z-index: 10;
 }
 
 #recordModal {
   z-index: 60;
+}
+
+#ai-chat-widget {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 50;
 }
 
 /* Frosted Deep-Sea Glass Cards */
