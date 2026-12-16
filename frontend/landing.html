@@ -15,133 +15,80 @@
         linear-gradient(180deg, #071b3a 0%, #040e24 52%, #020614 100%);
     }
 
-    /* Splash Screen Logo Animation + CSS Auto-Hide Failsafe */
+    /* Splash Screen Logo Animation + Auto-Hide Failsafe */
     @keyframes barWave {
-      0%, 100% {
-        transform: scaleY(0.45);
-      }
-      50% {
-        transform: scaleY(1);
-      }
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
     }
-
     @keyframes logoPop {
-      0% {
-        opacity: 0;
-        transform: scale(0.82) translateY(10px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-
     @keyframes loadProgress {
-      0% {
-        width: 0%;
-      }
-      100% {
-        width: 100%;
-      }
+      0% { width: 0%; }
+      100% { width: 100%; }
     }
-
     @keyframes pulseRing {
-      0% {
-        transform: scale(0.95);
-        opacity: 0.65;
-      }
-      100% {
-        transform: scale(1.55);
-        opacity: 0;
-      }
+      0% { transform: scale(0.95); opacity: 0.65; }
+      100% { transform: scale(1.55); opacity: 0; }
     }
-
     @keyframes splashAutoHide {
-      0%, 78% {
-        opacity: 1;
-        visibility: visible;
-      }
-      100% {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
+      0%, 78% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
     }
-
     @keyframes contentAutoShow {
-      0%, 72% {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      0%, 72% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     #splashLoader {
-      animation: splashAutoHide 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: splashAutoHide 2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
-
     #landingContent {
-      animation: contentAutoShow 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: contentAutoShow 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    .splash-logo-enter {
-      animation: logoPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .splash-ring {
-      animation: pulseRing 1.5s ease-out infinite;
-    }
-
-    .logo-bar {
-      transform-origin: bottom;
-      animation: barWave 1s ease-in-out infinite;
-    }
+    .splash-logo-enter { animation: logoPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-ring { animation: pulseRing 1.5s ease-out infinite; }
+    .logo-bar { transform-origin: bottom; animation: barWave 1s ease-in-out infinite; }
     .logo-bar-1 { animation-delay: 0s; }
     .logo-bar-2 { animation-delay: 0.15s; }
     .logo-bar-3 { animation-delay: 0.3s; }
     .logo-bar-4 { animation-delay: 0.45s; }
+    .splash-progress-fill { animation: loadProgress 1.45s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 
-    .splash-progress-fill {
-      animation: loadProgress 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
-
-    /* Floating Deep-Sea Background Symbols Animation */
+    /* Fixed Full-Screen Floating Deep-Sea Symbols */
     @keyframes floatSymbol {
       0% {
         transform: translateY(105vh) rotate(0deg) scale(0.9);
         opacity: 0;
       }
-      15% {
-        opacity: 0.48;
+      12% {
+        opacity: 0.55;
       }
-      85% {
-        opacity: 0.48;
+      88% {
+        opacity: 0.55;
       }
       100% {
-        transform: translateY(-15vh) rotate(360deg) scale(1.08);
+        transform: translateY(-15vh) rotate(360deg) scale(1.1);
         opacity: 0;
       }
     }
 
     .aether-symbol {
       position: absolute;
-      bottom: -40px;
+      top: 0;
       font-weight: 700;
       user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity;
       animation: floatSymbol linear infinite;
     }
   </style>
 </head>
 <body class="relative min-h-screen deep-sea-bg text-slate-100 overflow-x-hidden">
 
-  <!-- STAGE 1: Deep-Sea Loading Logo Animation Splash Screen -->
-  <div
-    id="splashLoader"
-    class="fixed inset-0 z-50 deep-sea-bg flex flex-col items-center justify-center"
-  >
+  <!-- STAGE 1: Loading Logo Splash Screen -->
+  <div id="splashLoader" class="fixed inset-0 z-50 deep-sea-bg flex flex-col items-center justify-center">
     <div class="splash-logo-enter flex flex-col items-center">
       <div class="relative flex items-center justify-center mb-4">
         <div class="splash-ring absolute w-20 h-20 rounded-2xl bg-cyan-400/25"></div>
@@ -154,29 +101,25 @@
           </svg>
         </div>
       </div>
-
       <span class="text-2xl font-extrabold tracking-tight text-white">
         Aether<span class="text-cyan-400">IQ</span>
       </span>
       <p class="text-xs font-medium text-cyan-200/70 mt-1 tracking-wide">AI Business Intelligence</p>
-
-      <!-- Progress Bar -->
       <div class="w-40 h-1 bg-slate-800 rounded-full overflow-hidden mt-5">
         <div class="splash-progress-fill h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full"></div>
       </div>
     </div>
   </div>
 
-  <!-- Animated Deep-Sea Floating Symbols Layer -->
-  <div id="aetherBgSymbols" class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+  <!-- Full-Screen Floating Symbols Layer -->
+  <div id="aetherBgSymbols" class="fixed inset-0 z-[1] pointer-events-none overflow-hidden" aria-hidden="true"></div>
 
   <!-- STAGE 2: Main Landing Page Content -->
   <div id="landingContent" class="relative z-10">
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/65 border-b border-cyan-500/15">
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/70 border-b border-cyan-500/15">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <!-- Brand Logo -->
         <a href="#" class="inline-flex items-center gap-2.5 group">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform">
             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
@@ -189,7 +132,6 @@
           <span class="text-xl font-bold tracking-tight text-white">Aether<span class="text-cyan-400">IQ</span></span>
         </a>
 
-        <!-- Center Navigation Links -->
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
           <a href="#features" class="hover:text-cyan-400 transition-colors">Features</a>
           <a href="#pricing" class="hover:text-cyan-400 transition-colors">Pricing</a>
@@ -197,26 +139,19 @@
           <a href="#contact" class="hover:text-cyan-400 transition-colors">Contact</a>
         </nav>
 
-        <!-- Right Auth Action Buttons -->
         <div class="flex items-center gap-2.5">
-          <a
-            href="/login.html"
-            class="px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/30 text-xs sm:text-sm font-semibold shadow-sm transition-all"
-          >
+          <a href="/login.html" class="px-4 py-2 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/30 text-xs sm:text-sm font-semibold shadow-sm transition-all">
             Login
           </a>
-          <a
-            href="/register.html"
-            class="px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-500/20 transition-all inline-flex items-center gap-1.5"
-          >
+          <a href="/register.html" class="px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-cyan-500/20 transition-all inline-flex items-center gap-1.5">
             <span>Start Free Trial</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
       </div>
 
-      <!-- Compact Mobile Sub-Nav -->
-      <div class="flex md:hidden items-center justify-center gap-6 py-2 border-t border-slate-800/80 text-xs font-medium text-slate-300 bg-slate-950/50">
+      <!-- Mobile Sub-Nav -->
+      <div class="flex md:hidden items-center justify-center gap-6 py-2 border-t border-slate-800/80 text-xs font-medium text-slate-300 bg-slate-950/60">
         <a href="#features" class="hover:text-cyan-400">Features</a>
         <a href="#pricing" class="hover:text-cyan-400">Pricing</a>
         <a href="#resources" class="hover:text-cyan-400">Resources</a>
@@ -238,41 +173,40 @@
           AetherIQ helps teams analyze complex CSV and business data instantly using AI-powered insights and real-time analytics.
         </p>
 
-        <!-- Primary & Secondary Hero CTA Buttons -->
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-          <a
-            href="/register.html"
-            class="px-6 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 transition-all inline-flex items-center gap-2"
-          >
+          <a href="/register.html" class="px-6 py-3 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 transition-all inline-flex items-center gap-2">
             <span>Start Free Trial</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
 
-          <a
-            href="#dashboard-preview"
-            class="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/25 text-sm font-semibold shadow-sm transition-all inline-flex items-center gap-2"
-          >
+          <button type="button" onclick="jumpToDemo('sales')" class="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/25 text-sm font-semibold shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer">
             <span>Book Demo</span>
             <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="9"></circle>
               <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"></polygon>
             </svg>
-          </a>
+          </button>
         </div>
       </div>
 
-      <!-- Laptop Dashboard Mockup Showcase -->
-      <div id="dashboard-preview" class="mt-12 sm:mt-14 max-w-4xl mx-auto">
-        <!-- Laptop Top Lid / Screen -->
-        <div class="rounded-t-2xl sm:rounded-t-3xl bg-slate-950 p-2.5 sm:p-3.5 shadow-2xl shadow-cyan-950/50 border border-cyan-400/25">
+      <!-- INTERACTIVE LAPTOP DEMO SHOWCASE -->
+      <div id="dashboard-preview" class="mt-12 sm:mt-14 max-w-4xl mx-auto scroll-mt-24">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Interactive Live Preview — Click any sidebar option or filter below
+          </span>
+          <a href="/login.html" class="text-xs font-semibold text-slate-300 hover:text-cyan-400">Launch Full Workspace &rarr;</a>
+        </div>
+
+        <div class="rounded-t-2xl sm:rounded-t-3xl bg-slate-950 p-2.5 sm:p-3.5 shadow-2xl shadow-cyan-950/50 border border-cyan-400/30">
           <div class="w-1.5 h-1.5 rounded-full bg-slate-700 mx-auto mb-2"></div>
 
-          <!-- Inner Dashboard UI -->
-          <div class="rounded-xl bg-slate-900/95 overflow-hidden border border-slate-800 grid grid-cols-12">
-            <!-- Left Mini Sidebar -->
-            <aside class="hidden sm:flex sm:col-span-3 bg-slate-950/90 border-r border-slate-800 p-4 flex-col justify-between">
+          <div class="rounded-xl bg-slate-900/95 overflow-hidden border border-slate-800 grid grid-cols-12 min-h-[380px]">
+            <!-- Interactive Left Sidebar -->
+            <aside class="col-span-12 sm:col-span-3 bg-slate-950/90 border-b sm:border-b-0 sm:border-r border-slate-800 p-3 sm:p-4 flex flex-col justify-between">
               <div>
-                <div class="flex items-center gap-2 mb-6">
+                <div class="flex items-center gap-2 mb-4 sm:mb-6">
                   <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center">
                     <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
                       <rect x="4" y="12" width="2.5" height="7" rx="1"></rect>
@@ -284,154 +218,122 @@
                   <span class="font-bold text-sm text-white">AetherIQ</span>
                 </div>
 
-                <ul class="space-y-1.5 text-xs font-medium text-slate-400">
-                  <li class="px-2.5 py-1.5 rounded-lg hover:bg-slate-900">Dashboard</li>
-                  <li class="px-2.5 py-1.5 rounded-lg hover:bg-slate-900">CSV Datasets</li>
-                  <li class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 font-semibold">Sales Analytics</li>
-                  <li class="px-2.5 py-1.5 rounded-lg hover:bg-slate-900">AI Executive Chat</li>
-                  <li class="px-2.5 py-1.5 rounded-lg hover:bg-slate-900">Profit Reports</li>
-                </ul>
+                <div class="flex sm:flex-col gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs font-medium">
+                  <button type="button" data-demo-tab="dashboard" onclick="switchDemoTab('dashboard')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    Dashboard
+                  </button>
+                  <button type="button" data-demo-tab="csv" onclick="switchDemoTab('csv')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    CSV Datasets
+                  </button>
+                  <button type="button" data-demo-tab="sales" onclick="switchDemoTab('sales')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 font-semibold transition-colors">
+                    Sales Analytics
+                  </button>
+                  <button type="button" data-demo-tab="ai" onclick="switchDemoTab('ai')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    AI Executive Chat
+                  </button>
+                  <button type="button" data-demo-tab="reports" onclick="switchDemoTab('reports')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                    Profit Reports
+                  </button>
+                </div>
               </div>
 
-              <div class="p-2.5 rounded-xl bg-cyan-950/60 border border-cyan-500/25 text-[11px] text-cyan-200">
-                <p class="font-semibold text-cyan-300">AI Insight Ready</p>
+              <button type="button" onclick="switchDemoTab('ai')" class="hidden sm:block text-left p-2.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/50 border border-cyan-500/25 text-[11px] text-cyan-200 transition-colors mt-4">
+                <p class="font-semibold text-cyan-300">AI Insight Ready &rarr;</p>
                 <p class="text-slate-300/80 mt-0.5">Marketplace leads Q2 profit</p>
-              </div>
+              </button>
             </aside>
 
-            <!-- Main Dashboard Content Area -->
+            <!-- Interactive Main Laptop Panel -->
             <div class="col-span-12 sm:col-span-9 p-4 sm:p-6 bg-slate-900/70">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h2 class="text-base sm:text-lg font-bold text-white">Sales Analytics</h2>
-                  <p class="text-[11px] text-slate-400">Real-time CSV &amp; AI executive summary</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-medium text-slate-300">
-                    All Channels
-                  </span>
-                  <a
-                    href="/login.html"
-                    class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-bold transition-colors"
-                  >
-                    Open App
-                  </a>
-                </div>
-              </div>
 
-              <!-- 4 KPI Cards Row -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
-                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                  <p class="text-[10px] font-medium text-slate-400">Total Revenue</p>
-                  <p class="text-sm sm:text-base font-bold text-white mt-1">$377,000</p>
-                  <span class="text-[10px] font-semibold text-emerald-400">+18.4%</span>
-                </div>
-                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                  <p class="text-[10px] font-medium text-slate-400">Net Profit</p>
-                  <p class="text-sm sm:text-base font-bold text-white mt-1">$139,600</p>
-                  <span class="text-[10px] font-semibold text-emerald-400">+14.2%</span>
-                </div>
-                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                  <p class="text-[10px] font-medium text-slate-400">Top Channel</p>
-                  <p class="text-sm sm:text-base font-bold text-cyan-400 mt-1">Marketplace</p>
-                  <span class="text-[10px] font-medium text-slate-400">$34.2k June</span>
-                </div>
-                <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-                  <p class="text-[10px] font-medium text-slate-400">Profit Margin</p>
-                  <p class="text-sm sm:text-base font-bold text-white mt-1">37.0%</p>
-                  <span class="text-[10px] font-semibold text-indigo-400">Optimal</span>
-                </div>
-              </div>
-
-              <!-- Bottom Charts Grid -->
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div class="md:col-span-7 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
-                  <div class="flex items-center justify-between mb-2">
-                    <div>
-                      <p class="text-[11px] text-slate-400 font-medium">Cumulative Sales Growth</p>
-                      <p class="text-lg font-extrabold text-white">$588,250.00</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-[10px] font-semibold">
-                      +24.8% YoY
-                    </span>
+              <!-- VIEW 1: SALES ANALYTICS (Default) -->
+              <div id="demo-view-sales" class="demo-view">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Sales Analytics</h2>
+                    <p class="text-[11px] text-slate-400">Real-time CSV &amp; AI executive summary</p>
                   </div>
-                  <svg viewBox="0 0 320 90" class="w-full h-24 overflow-visible">
-                    <defs>
-                      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
-                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0,72 Q35,40 65,64 T130,52 T195,30 T260,46 T320,18 L320,90 L0,90 Z"
-                      fill="url(#chartGrad)"
-                    />
-                    <path
-                      d="M0,72 Q35,40 65,64 T130,52 T195,30 T260,46 T320,18"
-                      fill="none"
-                      stroke="#38bdf8"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                    />
-                  </svg>
-                </div>
-
-                <div class="md:col-span-5 bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
-                  <p class="text-xs font-bold text-slate-200 mb-3">Profit by Channel</p>
-                  <div class="space-y-2.5 text-[11px]">
-                    <div>
-                      <div class="flex justify-between font-medium text-slate-300 mb-1">
-                        <span>Marketplace</span>
-                        <span class="font-bold text-cyan-400">48%</span>
-                      </div>
-                      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full" style="width: 48%"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div class="flex justify-between font-medium text-slate-300 mb-1">
-                        <span>Direct Web</span>
-                        <span class="font-bold text-indigo-400">32%</span>
-                      </div>
-                      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full bg-indigo-400 rounded-full" style="width: 32%"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div class="flex justify-between font-medium text-slate-300 mb-1">
-                        <span>Retail Partners</span>
-                        <span class="font-bold text-slate-300">20%</span>
-                      </div>
-                      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                        <div class="h-full bg-slate-500 rounded-full" style="width: 20%"></div>
-                      </div>
-                    </div>
+                  <div class="flex items-center gap-2">
+                    <select id="channelFilter" onchange="updateSalesChannel(this.value)" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-400/30 text-[11px] font-medium text-cyan-200 focus:outline-none focus:ring-1 focus:ring-cyan-400 cursor-pointer">
+                      <option value="all">All Channels</option>
+                      <option value="marketplace">Marketplace</option>
+                      <option value="direct">Direct Web</option>
+                      <option value="retail">Retail Partners</option>
+                    </select>
+                    <a href="/login.html" class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-bold transition-colors">
+                      Open App
+                    </a>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Laptop Metallic Base Lip -->
-        <div class="mx-auto w-[104%] -ml-[2%] h-3.5 sm:h-4 bg-gradient-to-b from-slate-600 to-slate-800 rounded-b-2xl shadow-lg flex items-start justify-center">
-          <div class="w-20 h-1 bg-slate-950/60 rounded-b-md"></div>
-        </div>
-      </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
+                  <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[10px] font-medium text-slate-400">Total Revenue</p>
+                    <p id="kpiRev" class="text-sm sm:text-base font-bold text-white mt-1">$377,000</p>
+                    <span id="kpiRevDelta" class="text-[10px] font-semibold text-emerald-400">+18.4%</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[10px] font-medium text-slate-400">Net Profit</p>
+                    <p id="kpiProfit" class="text-sm sm:text-base font-bold text-white mt-1">$139,600</p>
+                    <span id="kpiProfitDelta" class="text-[10px] font-semibold text-emerald-400">+14.2%</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[10px] font-medium text-slate-400">Top Channel</p>
+                    <p id="kpiChannel" class="text-sm sm:text-base font-bold text-cyan-400 mt-1">Marketplace</p>
+                    <span id="kpiChannelSub" class="text-[10px] font-medium text-slate-400">$34.2k June</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <p class="text-[10px] font-medium text-slate-400">Profit Margin</p>
+                    <p id="kpiMargin" class="text-sm sm:text-base font-bold text-white mt-1">37.0%</p>
+                    <span class="text-[10px] font-semibold text-indigo-400">Optimal</span>
+                  </div>
+                </div>
 
-      <!-- Features Section -->
-      <section id="features" class="mt-24 pt-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Capabilities</span>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Everything You Need to Analyze Faster</h2>
-        </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <div class="md:col-span-7 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                      <div>
+                        <p class="text-[11px] text-slate-400 font-medium">Cumulative Sales Growth</p>
+                        <p id="kpiGrowthTotal" class="text-lg font-extrabold text-white">$588,250.00</p>
+                      </div>
+                      <span id="kpiYoY" class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-[10px] font-semibold">
+                        +24.8% YoY
+                      </span>
+                    </div>
+                    <svg viewBox="0 0 320 90" class="w-full h-24 overflow-visible">
+                      <defs>
+                        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+                          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+                        </linearGradient>
+                      </defs>
+                      <path id="chartFillPath" d="M0,72 Q35,40 65,64 T130,52 T195,30 T260,46 T320,18 L320,90 L0,90 Z" fill="url(#chartGrad)" />
+                      <path id="chartLinePath" d="M0,72 Q35,40 65,64 T130,52 T195,30 T260,46 T320,18" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                  </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="bg-slate-900/75 backdrop-blur-xl p-6 rounded-2xl border border-cyan-400/20">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-400/30 flex items-center justify-center font-bold mb-4">CSV</div>
-            <h3 class="font-bold text-white">Instant CSV Ingestion</h3>
-            <p class="text-sm text-slate-300/80 mt-1.5">Upload raw sales and operations spreadsheets to generate clean interactive charts in seconds.</p>
-          </div>
-
-          <div class="bg-slate-900/75 backdrop-blur-xl p-6 rounded-2xl border border-cyan-400/20">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-40
+                  <div class="md:col-span-5 bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <p class="text-xs font-bold text-slate-200 mb-3">Profit by Channel</p>
+                    <div class="space-y-2.5 text-[11px]">
+                      <button type="button" onclick="selectChannelFromBar('marketplace')" class="w-full text-left hover:opacity-90">
+                        <div class="flex justify-between font-medium text-slate-300 mb-1">
+                          <span>Marketplace</span>
+                          <span class="font-bold text-cyan-400">48%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full" style="width: 48%"></div>
+                        </div>
+                      </button>
+                      <button type="button" onclick="selectChannelFromBar('direct')" class="w-full text-left hover:opacity-90">
+                        <div class="flex justify-between font-medium text-slate-300 mb-1">
+                          <span>Direct Web</span>
+                          <span class="font-bold text-indigo-400">32%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div class="h-full bg-indigo-400 rounded-full" style="width: 32%"></div>
+                        </div>
+                      </button>
+                      <button type="button" onclick="selectChannelFromBar('retail')" class="w-full text-left hover:opacity-90">
+                        <div class="flex justify-between font-medium text-slate-300 mb-1">
+                          <span>Retail Partners</span>
+                          <span class=
