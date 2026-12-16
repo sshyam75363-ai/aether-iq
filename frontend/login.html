@@ -208,6 +208,7 @@
           localStorage.setItem("token", data.token);
           localStorage.setItem("role", data.role);
           localStorage.setItem("plan", data.plan);
+          localStorage.setItem("remembered_username", username);
           window.location.href = "index.html";
         } else {
           msg.className = "text-center text-sm text-emerald-400 min-h-[20px]";
@@ -218,6 +219,15 @@
         msg.innerText = "Cannot reach backend server.";
       }
     }
+    if (localStorage.getItem("token")) {
+  window.location.href = "index.html";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedUser = localStorage.getItem("remembered_username");
+  const userInput = document.getElementById("username");
+  if (savedUser && userInput) userInput.value = savedUser;
+});
   </script>
   <script src="math-bg.js"></script>
 </body>
