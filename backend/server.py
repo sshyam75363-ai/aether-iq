@@ -354,7 +354,6 @@ def admin_overview(admin: dict = Depends(require_admin)):
         logs = [dict(l) for l in conn.execute("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 20").fetchall()]
         record_count = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
     return {"users": users, "logs": logs, "record_count": record_count}
-
 @app.delete("/api/admin/records/{record_id}")
 def delete_record(record_id: int, admin: dict = Depends(require_admin)):
     with get_conn() as conn:
