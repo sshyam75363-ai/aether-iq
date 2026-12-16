@@ -12,10 +12,10 @@
         opacity: 0;
       }
       15% {
-        opacity: 0.22;
+        opacity: 0.35;
       }
       85% {
-        opacity: 0.22;
+        opacity: 0.35;
       }
       100% {
         transform: translateY(-15vh) rotate(360deg);
@@ -153,12 +153,12 @@
       const container = document.getElementById("aetherBgSymbols");
       if (!container) return;
       const symbols = ["📊", "📈", "∑", "%", "₹", "$", "◈", "⬡", "↗", "⚡"];
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 20; i++) {
         const span = document.createElement("span");
         span.className = "aether-symbol";
         span.textContent = symbols[i % symbols.length];
-        span.style.left = `${(i * 5.5 + Math.random() * 4) % 96}%`;
-        span.style.fontSize = `${14 + (i % 4) * 5}px`;
+        span.style.left = `${(i * 5.2 + Math.random() * 4) % 96}%`;
+        span.style.fontSize = `${16 + (i % 4) * 5}px`;
         span.style.animationDuration = `${12 + (i % 7) * 2.5}s`;
         span.style.animationDelay = `-${(i * 1.7) % 14}s`;
         container.appendChild(span);
@@ -256,6 +256,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            username: full_name,
             full_name,
             name: full_name,
             email,
