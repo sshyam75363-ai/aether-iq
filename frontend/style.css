@@ -3,15 +3,14 @@ html,
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.18), transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(99, 102, 241, 0.20), transparent 50%),
+    radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.20), transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(99, 102, 241, 0.22), transparent 50%),
     linear-gradient(180deg, #071b3a 0%, #040e24 55%, #020614 100%) !important;
   color: #f1f5f9 !important;
   overflow-x: hidden;
   position: relative;
 }
 
-/* Deep-Sea Glass Surface Overrides for Existing Pages */
 .bg-slate-50,
 .bg-gray-50,
 .bg-slate-100,
@@ -69,7 +68,6 @@ textarea::placeholder {
   color: #94a3b8 !important;
 }
 
-/* Keep All App Containers Above Floating Symbols */
 header,
 nav,
 aside,
@@ -82,29 +80,30 @@ footer,
   z-index: 10;
 }
 
-/* Floating Background Symbols Animation */
+/* Fixed Full-Screen Global Floating Symbols */
 @keyframes floatSymbolGlobal {
   0% {
     transform: translateY(105vh) rotate(0deg) scale(0.9);
     opacity: 0;
   }
-  15% {
-    opacity: 0.42;
+  12% {
+    opacity: 0.50;
   }
-  85% {
-    opacity: 0.42;
+  88% {
+    opacity: 0.50;
   }
   100% {
-    transform: translateY(-15vh) rotate(360deg) scale(1.08);
+    transform: translateY(-15vh) rotate(360deg) scale(1.1);
     opacity: 0;
   }
 }
 
 .aether-global-symbol {
   position: absolute;
-  bottom: -40px;
+  top: 0;
   font-weight: 700;
   user-select: none;
   pointer-events: none;
+  will-change: transform, opacity;
   animation: floatSymbolGlobal linear infinite;
 }
