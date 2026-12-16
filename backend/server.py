@@ -1,4 +1,7 @@
 import os
+import json
+import urllib.request
+import urllib.error
 import sqlite3
 import csv
 import io
@@ -9,8 +12,6 @@ import psycopg
 from contextlib import contextmanager
 from datetime import datetime
 from pydantic import BaseModel
-from google import genai
-from google.genai import types
 from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -488,62 +489,64 @@ async def upload_csv(file: UploadFile = File(...), user: dict = Depends(require_
     return {"status": "success"}
 
 
-# --- AI CHAT ROUTE ---
+# --- AI CHAT ROUTE (Connected to SNS Agent Workbench) ---
 @app.post("/api/ai-chat")
 async def ai_chat(req: ChatRequest, authorization: str = Header(None)):
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        return {"reply": "GEMINI_API_KEY is missing in Render Environment settings."}
+    sns_url = os.environ.get("SNS_CHAT_URL", "").strip()
+    sns_key = os.environ.get("SNS_CHAT_KEY", "").strip()
 
-    owner_filter = None
-    if authorization and authorization.startswith("Bearer "):
-        try:
-            data = jwt.decode(authorization.split(" ")[1], SECRET_KEY, algorithms=[ALGORITHM])
-            if data.get("role") != "admin":
-                owner_filter = data.get("sub")
-        except jwt.InvalidTokenError:
-            pass
+    if not sns_url or not sns_key:
+        return {"reply": "SNS_CHAT_URL or SNS_CHAT_KEY is missing in Render Environment settings."}
+
+    payload = json.dumps({"message": req.message}).encode("utf-8")
+    request = urllib.request.Request(
+        sns_url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "x-public-chat-key": sns_key,
+        },
+        method="POST",
+    )
+
+    def extract_text(obj):
+        if isinstance(obj, str) and obj.strip():
+            return obj.strip()
+        if isinstance(obj, dict):
+            for key in ("reply", "response", "message", "output", "text", "answer", "content"):
+                val = obj.get(key)
+                if isinstance(val, str) and val.strip():
+                    return val.strip()
+                if isinstance(val, (dict, list)):
+                    found = extract_text(val)
+                    if found:
+                        return found
+            for wrapper in ("data", "messages", "result"):
+                if wrapper in obj:
+                    found = extract_text(obj[wrapper])
+                    if found:
+                        return found
+        if isinstance(obj, list):
+            for item in reversed(obj):
+                found = extract_text(item)
+                if found:
+                    return found
+        return None
 
     try:
-        with get_conn() as conn:
-            if owner_filter:
-                rows = conn.execute(
-                    "SELECT month, region, channel, revenue, profit, orders, source FROM metrics WHERE owner = ?",
-                    (owner_filter,),
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    "SELECT month, region, channel, revenue, profit, orders, source FROM metrics"
-                ).fetchall()
-
-        records_text = "\n".join(
-            [f"{r[0]} | {r[1]} | {r[2]} | Rev: ${r[3]} | Profit: ${r[4]} | Orders: {r[5]} | Source: {r[6]}" for r in rows]
-        )
-
-        client = genai.Client(api_key=api_key)
-        models_to_try = [
-            ("gemini-3.5-flash-lite", "MINIMAL"),
-            ("gemini-4-hydrogen", "LOW"),
-        ]
-
-        for model_name, level in models_to_try:
+        with urllib.request.urlopen(request, timeout=30) as resp:
+            raw = resp.read().decode("utf-8")
             try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=f"Data:\n{records_text}\n\nQuestion: {req.message}",
-                    config=types.GenerateContentConfig(
-                        system_instruction="You are AetherIQ AI. Answer concisely in 2 to 3 sentences using only the dashboard records provided.",
-                        max_output_tokens=200,
-                        thinking_config=types.ThinkingConfig(thinking_level=level),
-                    ),
-                )
-                return {"reply": response.text}
+                parsed = json.loads(raw)
+                reply = extract_text(parsed) or raw
             except Exception:
-                continue
-
-        return {"reply": "AI is momentarily busy. Please click Send once more."}
+                reply = raw
+            return {"reply": reply}
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        return {"reply": f"SNS Bot Error ({e.code}): {err_body[:200]}"}
     except Exception as e:
-        return {"reply": f"AI Error: {str(e)}"}
+        return {"reply": f"Connection Error: {str(e)}"}
 
 
 # --- ADMIN ONLY ROUTES ---
