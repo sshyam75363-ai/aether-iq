@@ -19,7 +19,7 @@ body {
   isolation: isolate;
 }
 
-/* Ensure all dashboard UI stays cleanly above floating background symbols */
+/* Ensure main dashboard UI stays cleanly above floating background symbols */
 header,
 main {
   position: relative;
