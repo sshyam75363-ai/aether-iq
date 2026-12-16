@@ -3,3 +3,4 @@ uvicorn[standard]
 python-multipart
 pyjwt
 google-genai
+psycopg[binary]
