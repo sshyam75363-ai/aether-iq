@@ -364,7 +364,6 @@ def delete_record(record_id: int, admin: dict = Depends(require_admin)):
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 @app.get("/")
-def root():
-    return RedirectResponse(url="/login.html")
-
+def serve_root():
+    return FileResponse("frontend/landing.html")
 app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
