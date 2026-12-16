@@ -160,7 +160,7 @@ def init_db():
             )
             conn.execute(
                 "INSERT INTO users (username, password_hash, role, plan) VALUES (?,?,?,?)",
-                ("shyam", hash_password("user123"), "user", "Free"),
+                ("shyam@aetheriq.com", hash_password("@Shyam007"), "user", "Free"),
             )
         # Seed default Business Records
         if conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0] == 0:
