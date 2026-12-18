@@ -103,16 +103,60 @@ async function loadDashboard() {
   }
 }
 
-// 2. Upload CSV (Pro / Admin only)
-document.getElementById("csvInput")?.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+// 2. Multi-Format File & Folder Upload Modal (Pro+ for Files, Enterprise for Folder)
+function openUploadModal() {
+  const status = document.getElementById("uploadStatusMsg");
+  if (status) status.textContent = "";
+  document.getElementById("uploadModal")?.classList.remove("hidden");
+}
+
+function closeUploadModal() {
+  document.getElementById("uploadModal")?.classList.add("hidden");
+}
+
+function triggerFileUpload() {
+  const plan = currentUser?.plan || localStorage.getItem("plan") || "Free";
+  const role = currentUser?.role || localStorage.getItem("role") || "user";
+  if (plan === "Free" && role !== "admin") {
+    closeUploadModal();
+    openPlanModal("🔒 Upgrade to Pro or Enterprise to upload CSV, TSV, JSON, or Excel files.");
+    return;
+  }
+  document.getElementById("multiFileInput")?.click();
+}
+
+function triggerFolderUpload() {
+  const plan = currentUser?.plan || localStorage.getItem("plan") || "Free";
+  const role = currentUser?.role || localStorage.getItem("role") || "user";
+  if (plan !== "Enterprise" && role !== "admin") {
+    closeUploadModal();
+    openPlanModal("🔒 Upgrade to Enterprise Plan to unlock full Folder Bulk Uploads.");
+    return;
+  }
+  document.getElementById("folderInput")?.click();
+}
+
+async function handleMultiUpload(fileList, isFolder) {
+  if (!fileList || !fileList.length) return;
+  const status = document.getElementById("uploadStatusMsg");
+  const allowed = [".csv", ".tsv", ".json", ".xlsx"];
+  const validFiles = Array.from(fileList).filter((f) =>
+    allowed.some((ext) => f.name.toLowerCase().endsWith(ext))
+  );
+
+  if (!validFiles.length) {
+    if (status) status.textContent = "No supported files (.csv, .tsv, .json, .xlsx) found.";
+    return;
+  }
+
+  if (status) status.textContent = `Uploading ${validFiles.length} file(s) atomically...`;
 
   const formData = new FormData();
-  formData.append("file", file);
+  validFiles.forEach((f) => formData.append("files", f));
 
   try {
-    const res = await fetch(`${API_BASE}/api/upload-csv`, {
+    const endpoint = isFolder ? "/api/upload-folder" : "/api/upload-files";
+    const res = await fetch(`${API_BASE}${endpoint}`, {
       method: "POST",
       headers: authHeaders(),
       body: formData,
@@ -122,25 +166,50 @@ document.getElementById("csvInput")?.addEventListener("change", async (e) => {
       handleUnauthorized();
       return;
     }
+
+    const data = await res.json().catch(() => ({}));
     if (res.status === 403) {
-      alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock CSV Upload!");
+      closeUploadModal();
+      openPlanModal(`🔒 ${data.detail || "Upgrade your plan to unlock this upload method."}`);
       return;
     }
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      alert(errData.detail || "CSV upload failed. Check your CSV columns.");
+      if (status) status.textContent = `❌ ${data.detail || "Upload failed. Check your file columns."}`;
       return;
     }
+
+    if (status) {
+      status.textContent = `✅ Imported ${data.rows_added} rows from ${data.files_processed} file(s)!`;
+    }
     await loadDashboard();
+    setTimeout(() => closeUploadModal(), 1400);
   } catch {
-    alert("Could not reach backend server for CSV upload.");
+    if (status) status.textContent = "❌ Could not reach backend server for upload.";
   } finally {
-    e.target.value = "";
+    const mf = document.getElementById("multiFileInput");
+    const fi = document.getElementById("folderInput");
+    if (mf) mf.value = "";
+    if (fi) fi.value = "";
   }
+}
+
+// Legacy single CSV fallback listener (kept for compatibility)
+document.getElementById("csvInput")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  await handleMultiUpload([file], false);
+  e.target.value = "";
 });
 
-// 3. Sync Live External REST API via DummyJSON (Pro / Admin only)
+// 3. Sync Live External REST API via DummyJSON (Pro / Enterprise / Admin only)
 async function syncExternalAPI() {
+  const plan = currentUser?.plan || localStorage.getItem("plan") || "Free";
+  const role = currentUser?.role || localStorage.getItem("role") || "user";
+  if (plan === "Free" && role !== "admin") {
+    openPlanModal("🔒 Upgrade to Pro or Enterprise to unlock Live API Sync!");
+    return;
+  }
+
   try {
     const res = await fetch("https://dummyjson.com/products?limit=3");
     const json = await res.json();
@@ -168,7 +237,7 @@ async function syncExternalAPI() {
         return;
       }
       if (saveRes.status === 403) {
-        alert("🔒 Free Plan Restriction: Click 'Upgrade to Pro' to unlock Live API Sync!");
+        openPlanModal("🔒 Upgrade to Pro or Enterprise to unlock Live API Sync!");
         return;
       }
     }
@@ -178,30 +247,56 @@ async function syncExternalAPI() {
   }
 }
 
-// 4. Upgrade Subscription Plan
-async function upgradeToPro() {
-  if (currentUser?.plan && currentUser.plan !== "Free") {
-    alert(`You are already on the ${currentUser.plan} Plan!`);
+// 4. Subscription Plan Modal (Free / Pro / Enterprise)
+function openPlanModal(notice = "") {
+  const badge = document.getElementById("currentPlanBadge");
+  const msg = document.getElementById("planModalMsg");
+  if (badge) badge.textContent = currentUser?.plan || localStorage.getItem("plan") || "Free";
+  if (msg) msg.textContent = notice;
+  document.getElementById("planModal")?.classList.remove("hidden");
+}
+
+function closePlanModal() {
+  document.getElementById("planModal")?.classList.add("hidden");
+}
+
+function upgradeToPro() {
+  openPlanModal();
+}
+
+async function switchUserPlan(targetPlan) {
+  const msg = document.getElementById("planModalMsg");
+  const activePlan = currentUser?.plan || localStorage.getItem("plan") || "Free";
+
+  if (activePlan === targetPlan) {
+    if (msg) msg.textContent = `You are already on the ${targetPlan} Plan.`;
     return;
   }
+
+  if (msg) msg.textContent = `Switching to ${targetPlan} Plan...`;
 
   try {
     const res = await fetch(`${API_BASE}/api/subscribe`, {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ plan: "Pro" }),
+      body: JSON.stringify({ plan: targetPlan }),
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.detail || "Could not upgrade plan.");
+      if (msg) msg.textContent = `❌ ${data.detail || "Could not update plan."}`;
       return;
     }
     localStorage.setItem("token", data.token);
     localStorage.setItem("plan", data.plan);
-    alert("🎉 Upgraded to Pro Plan! CSV Upload & Live API Sync unlocked.");
+    if (currentUser) currentUser.plan = data.plan;
+
+    const badge = document.getElementById("currentPlanBadge");
+    if (badge) badge.textContent = data.plan;
+    if (msg) msg.textContent = `🎉 Switched to ${data.plan} Plan!`;
+
     await loadDashboard();
   } catch {
-    alert("Could not reach backend to upgrade plan.");
+    if (msg) msg.textContent = "❌ Could not reach backend to update plan.";
   }
 }
 
