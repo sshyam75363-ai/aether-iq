@@ -220,7 +220,7 @@
     </div>
   </div>
 
-  <!-- NEW: Multi-Format File & Folder Upload Modal -->
+  <!-- Multi-Format File & Folder Upload Modal -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-400/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -255,7 +255,7 @@
     </div>
   </div>
 
-  <!-- NEW: Subscription Plans & Tier Enforcement Modal -->
+  <!-- Subscription Plans & Tier Enforcement Modal -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-400/30 rounded-2xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -353,126 +353,7 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
   <script src="math-bg.js"></script>
-
-  <!-- Plan Enforcement & Multi-File / Folder Upload Handler -->
-  <script>
-    function getAuthToken() {
-      return localStorage.getItem("token") || localStorage.getItem("aetheriq_token") || "";
-    }
-    function getUserPlan() {
-      return localStorage.getItem("plan") || "Free";
-    }
-    function getUserRole() {
-      return localStorage.getItem("role") || "user";
-    }
-
-    function openPlanModal() {
-      document.getElementById("currentPlanBadge").textContent = getUserPlan();
-      document.getElementById("planModalMsg").textContent = "";
-      document.getElementById("planModal").classList.remove("hidden");
-    }
-    function closePlanModal() {
-      document.getElementById("planModal").classList.add("hidden");
-    }
-    window.upgradeToPro = openPlanModal;
-
-    async function switchUserPlan(targetPlan) {
-      const msg = document.getElementById("planModalMsg");
-      if (getUserPlan() === targetPlan) {
-        msg.textContent = `You are already on the ${targetPlan} plan.`;
-        return;
-      }
-      msg.textContent = `Switching to ${targetPlan}...`;
-      try {
-        const res = await fetch("/api/subscribe", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + getAuthToken()
-          },
-          body: JSON.stringify({ plan: targetPlan })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Failed to update plan");
-        localStorage.setItem("plan", data.plan);
-        if (data.token) localStorage.setItem("token", data.token);
-        document.getElementById("currentPlanBadge").textContent = data.plan;
-        const planBtn = document.getElementById("planBtn");
-        if (planBtn) planBtn.textContent = `⭐ ${data.plan} Plan`;
-        msg.textContent = `Successfully switched to ${data.plan} Plan!`;
-        if (typeof loadDashboard === "function") loadDashboard();
-      } catch (err) {
-        msg.textContent = "Error: " + err.message;
-      }
-    }
-
-    function openUploadModal() {
-      document.getElementById("uploadStatusMsg").textContent = "";
-      document.getElementById("uploadModal").classList.remove("hidden");
-    }
-    function closeUploadModal() {
-      document.getElementById("uploadModal").classList.add("hidden");
-    }
-
-    function triggerFileUpload() {
-      const plan = getUserPlan();
-      if (plan === "Free" && getUserRole() !== "admin") {
-        closeUploadModal();
-        openPlanModal();
-        document.getElementById("planModalMsg").textContent = "Upgrade to Pro or Enterprise to upload CSV, TSV, JSON, or Excel files.";
-        return;
-      }
-      document.getElementById("multiFileInput").click();
-    }
-
-    function triggerFolderUpload() {
-      const plan = getUserPlan();
-      if (plan !== "Enterprise" && getUserRole() !== "admin") {
-        closeUploadModal();
-        openPlanModal();
-        document.getElementById("planModalMsg").textContent = "Upgrade to Enterprise to unlock full Folder Bulk Uploads.";
-        return;
-      }
-      document.getElementById("folderInput").click();
-    }
-
-    async function handleMultiUpload(fileList, isFolder) {
-      if (!fileList || !fileList.length) return;
-      const status = document.getElementById("uploadStatusMsg");
-      const allowed = [".csv", ".tsv", ".json", ".xlsx"];
-      const validFiles = Array.from(fileList).filter(f =>
-        allowed.some(ext => f.name.toLowerCase().endsWith(ext))
-      );
-      if (!validFiles.length) {
-        status.textContent = "No supported files (.csv, .tsv, .json, .xlsx) found.";
-        return;
-      }
-
-      status.textContent = `Uploading ${validFiles.length} file(s) atomically...`;
-      const formData = new FormData();
-      validFiles.forEach(f => formData.append("files", f));
-
-      try {
-        const endpoint = isFolder ? "/api/upload-folder" : "/api/upload-files";
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + getAuthToken() },
-          body: formData
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Upload failed");
-        status.textContent = `✅ Imported ${data.rows_added} rows from ${data.files_processed} file(s)!`;
-        if (typeof loadDashboard === "function") loadDashboard();
-        setTimeout(() => closeUploadModal(), 1500);
-      } catch (err) {
-        status.textContent = "❌ " + err.message;
-      } finally {
-        document.getElementById("multiFileInput").value = "";
-        document.getElementById("folderInput").value = "";
-      }
-    }
-  </script>
 </body>
 </html>
