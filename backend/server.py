@@ -8,6 +8,8 @@ import urllib.error
 import sqlite3
 import csv
 import io
+import zipfile
+import xml.etree.ElementTree as ET
 import hashlib
 import secrets
 import jwt
@@ -564,6 +566,12 @@ def require_pro(user: dict = Depends(get_current_user)):
     return user
 
 
+def require_enterprise(user: dict = Depends(get_current_user)):
+    if user["plan"] != "Enterprise" and user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Upgrade to Enterprise Plan to unlock Folder Bulk Upload")
+    return user
+
+
 # --- MODELS ---
 class AuthReq(BaseModel):
     username: str
@@ -855,6 +863,112 @@ async def upload_csv(background_tasks: BackgroundTasks, file: UploadFile = File(
     base_cache.invalidate_all()
     background_tasks.add_task(log_audit, user["username"], f"Uploaded CSV file: {file.filename}")
     return {"status": "success"}
+
+
+# --- MULTI-FORMAT FILE (.csv, .tsv, .json, .xlsx) & FOLDER BULK UPLOAD ---
+def _parse_xlsx_bytes(raw_bytes: bytes) -> List[Dict[str, Any]]:
+    """Zero-dependency .xlsx parser using Python's built-in zipfile + ElementTree."""
+    rows_out = []
+    with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+        shared_strings = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in root.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}si"):
+                texts = [t.text or "" for t in si.findall(".//{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t")]
+                shared_strings.append("".join(texts))
+
+        sheet_name = next((n for n in zf.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")), None)
+        if not sheet_name:
+            return rows_out
+
+        ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+        sheet_root = ET.fromstring(zf.read(sheet_name))
+        all_rows = []
+        for row_el in sheet_root.findall(f".//{ns}sheetData/{ns}row"):
+            vals = []
+            for c in row_el.findall(f"{ns}c"):
+                t_attr = c.attrib.get("t")
+                v_el = c.find(f"{ns}v")
+                val = v_el.text if v_el is not None else ""
+                if t_attr == "s" and val.isdigit():
+                    val = shared_strings[int(val)]
+                vals.append(val)
+            if vals:
+                all_rows.append(vals)
+
+        if len(all_rows) < 2:
+            return rows_out
+        headers = [str(h).strip().lower() for h in all_rows[0]]
+        for r in all_rows[1:]:
+            rows_out.append(dict(zip(headers, r)))
+    return rows_out
+
+
+def _extract_rows_from_file(filename: str, raw_bytes: bytes) -> List[Dict[str, Any]]:
+    name = filename.lower()
+    if name.endswith(".json"):
+        data = json.loads(raw_bytes.decode("utf-8-sig"))
+        items = data.get("records", data) if isinstance(data, dict) else data
+        return [{k.strip().lower(): v for k, v in item.items()} for item in items if isinstance(item, dict)]
+    if name.endswith(".xlsx"):
+        return _parse_xlsx_bytes(raw_bytes)
+    delimiter = "\t" if name.endswith(".tsv") else ","
+    reader = csv.DictReader(io.StringIO(raw_bytes.decode("utf-8-sig")), delimiter=delimiter)
+    return [{k.strip().lower(): v for k, v in r.items() if k} for r in reader]
+
+
+async def _ingest_uploaded_files(files: List[UploadFile], user: dict, source_label: str, background_tasks: BackgroundTasks):
+    total_rows = 0
+    processed_files = 0
+    try:
+        with acid_transaction() as conn:
+            for f in files:
+                raw = await f.read()
+                parsed_rows = _extract_rows_from_file(f.filename or "", raw)
+                if not parsed_rows:
+                    continue
+                processed_files += 1
+                for row in parsed_rows:
+                    conn.execute(
+                        "INSERT INTO metrics (owner, month, region, channel, revenue, profit, orders, source) VALUES (?,?,?,?,?,?,?,?)",
+                        (
+                            user["username"],
+                            str(row["month"]).strip(),
+                            str(row["region"]).strip(),
+                            str(row["channel"]).strip(),
+                            float(row["revenue"]),
+                            float(row["profit"]),
+                            int(float(row["orders"])),
+                            source_label,
+                        ),
+                    )
+                    total_rows += 1
+    except KeyError as e:
+        raise HTTPException(status_code=400, detail=f"Missing required column: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Upload rolled back (ACID): {str(e)}")
+
+    base_cache.invalidate_all()
+    background_tasks.add_task(log_audit, user["username"], f"{source_label}: {processed_files} file(s), {total_rows} rows")
+    return {"status": "success", "files_processed": processed_files, "rows_added": total_rows}
+
+
+@app.post("/api/upload-files")
+async def upload_multiple_files(
+    background_tasks: BackgroundTasks,
+    files: List[UploadFile] = File(...),
+    user: dict = Depends(require_pro),
+):
+    return await _ingest_uploaded_files(files, user, "Multi-File Upload", background_tasks)
+
+
+@app.post("/api/upload-folder")
+async def upload_folder(
+    background_tasks: BackgroundTasks,
+    files: List[UploadFile] = File(...),
+    user: dict = Depends(require_enterprise),
+):
+    return await _ingest_uploaded_files(files, user, "Folder Bulk Upload", background_tasks)
 
 
 # --- DIRECT FAST GEMINI CHAT ROUTE (LOAD-BALANCED + CIRCUIT BREAKER + FALLBACK) ---
