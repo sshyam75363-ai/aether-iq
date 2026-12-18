@@ -179,7 +179,7 @@
             <span aria-hidden="true">&rarr;</span>
           </a>
 
-          <button type="button" onclick="jumpToDemo('sales')" class="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/25 text-sm font-semibold shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer">
+          <button type="button" onclick="openDemoModal()" class="px-6 py-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-cyan-400/25 text-sm font-semibold shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer">
             <span>Book Demo</span>
             <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="9"></circle>
@@ -219,25 +219,25 @@
                 </div>
 
                 <div class="flex sm:flex-col gap-1.5 overflow-x-auto pb-1 sm:pb-0 text-xs font-medium">
-                  <button type="button" data-demo-tab="dashboard" onclick="switchDemoTab('dashboard')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                  <button type="button" data-demo-tab="dashboard" onclick="switchDemoTab('dashboard')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors cursor-pointer">
                     Dashboard
                   </button>
-                  <button type="button" data-demo-tab="csv" onclick="switchDemoTab('csv')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                  <button type="button" data-demo-tab="csv" onclick="switchDemoTab('csv')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors cursor-pointer">
                     CSV Datasets
                   </button>
-                  <button type="button" data-demo-tab="sales" onclick="switchDemoTab('sales')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 font-semibold transition-colors">
+                  <button type="button" data-demo-tab="sales" onclick="switchDemoTab('sales')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 font-semibold transition-colors cursor-pointer">
                     Sales Analytics
                   </button>
-                  <button type="button" data-demo-tab="ai" onclick="switchDemoTab('ai')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                  <button type="button" data-demo-tab="ai" onclick="switchDemoTab('ai')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors cursor-pointer">
                     AI Executive Chat
                   </button>
-                  <button type="button" data-demo-tab="reports" onclick="switchDemoTab('reports')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors">
+                  <button type="button" data-demo-tab="reports" onclick="switchDemoTab('reports')" class="demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors cursor-pointer">
                     Profit Reports
                   </button>
                 </div>
               </div>
 
-              <button type="button" onclick="switchDemoTab('ai')" class="hidden sm:block text-left p-2.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/50 border border-cyan-500/25 text-[11px] text-cyan-200 transition-colors mt-4">
+              <button type="button" onclick="switchDemoTab('ai')" class="hidden sm:block text-left p-2.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/50 border border-cyan-500/25 text-[11px] text-cyan-200 transition-colors mt-4 cursor-pointer">
                 <p class="font-semibold text-cyan-300">AI Insight Ready &rarr;</p>
                 <p class="text-slate-300/80 mt-0.5">Marketplace leads Q2 profit</p>
               </button>
@@ -315,7 +315,7 @@
                   <div class="md:col-span-5 bg-slate-950/80 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
                     <p class="text-xs font-bold text-slate-200 mb-3">Profit by Channel</p>
                     <div class="space-y-2.5 text-[11px]">
-                      <button type="button" onclick="selectChannelFromBar('marketplace')" class="w-full text-left hover:opacity-90">
+                      <button type="button" onclick="selectChannelFromBar('marketplace')" class="w-full text-left hover:opacity-90 cursor-pointer">
                         <div class="flex justify-between font-medium text-slate-300 mb-1">
                           <span>Marketplace</span>
                           <span class="font-bold text-cyan-400">48%</span>
@@ -324,7 +324,7 @@
                           <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full" style="width: 48%"></div>
                         </div>
                       </button>
-                      <button type="button" onclick="selectChannelFromBar('direct')" class="w-full text-left hover:opacity-90">
+                      <button type="button" onclick="selectChannelFromBar('direct')" class="w-full text-left hover:opacity-90 cursor-pointer">
                         <div class="flex justify-between font-medium text-slate-300 mb-1">
                           <span>Direct Web</span>
                           <span class="font-bold text-indigo-400">32%</span>
@@ -333,7 +333,559 @@
                           <div class="h-full bg-indigo-400 rounded-full" style="width: 32%"></div>
                         </div>
                       </button>
-                      <button type="button" onclick="selectChannelFromBar('retail')" class="w-full text-left hover:opacity-90">
+                      <button type="button" onclick="selectChannelFromBar('retail')" class="w-full text-left hover:opacity-90 cursor-pointer">
                         <div class="flex justify-between font-medium text-slate-300 mb-1">
                           <span>Retail Partners</span>
-                          <span class=
+                          <span class="font-bold text-emerald-400">20%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div class="h-full bg-emerald-400 rounded-full" style="width: 20%"></div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VIEW 2: DASHBOARD OVERVIEW -->
+              <div id="demo-view-dashboard" class="demo-view hidden">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Executive Dashboard</h2>
+                    <p class="text-[11px] text-slate-400">Live ACID DB + BASE 30s Cache Telemetry</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-semibold">
+                    All Systems Healthy
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                  <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">Active Orders</p>
+                    <p class="text-lg font-extrabold text-white mt-1">10,046</p>
+                    <span class="text-[10px] text-cyan-400">Avg Order: $140</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">Global Regions</p>
+                    <p class="text-lg font-extrabold text-white mt-1">4 Active</p>
+                    <span class="text-[10px] text-emerald-400">North, South, West, Global</span>
+                  </div>
+                  <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+                    <p class="text-[10px] text-slate-400">AI Load Balancer</p>
+                    <p class="text-lg font-extrabold text-cyan-400 mt-1">Weighted RR</p>
+                    <span class="text-[10px] text-indigo-300">Circuit Breaker: CLOSED</span>
+                  </div>
+                </div>
+                <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800">
+                  <p class="text-xs font-bold text-slate-200 mb-2">Recent Regional Activity</p>
+                  <div class="space-y-2 text-[11px] text-slate-300">
+                    <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                      <span>Jun &middot; Global &middot; Marketplace</span>
+                      <span class="text-emerald-400 font-semibold">$89,000 rev / $34,200 profit</span>
+                    </div>
+                    <div class="flex justify-between py-1.5 border-b border-slate-800/80">
+                      <span>May &middot; South &middot; Mobile App</span>
+                      <span class="text-emerald-400 font-semibold">$73,000 rev / $28,900 profit</span>
+                    </div>
+                    <div class="flex justify-between py-1.5">
+                      <span>Mar &middot; West &middot; B2B Direct</span>
+                      <span class="text-emerald-400 font-semibold">$64,000 rev / $24,000 profit</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VIEW 3: CSV DATASETS -->
+              <div id="demo-view-csv" class="demo-view hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">CSV Datasets</h2>
+                    <p class="text-[11px] text-slate-400">Atomic all-or-nothing ACID bulk ingestion</p>
+                  </div>
+                  <button type="button" onclick="simulateCsvImport()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-[11px] font-semibold cursor-pointer">
+                    + Simulate CSV Upload
+                  </button>
+                </div>
+                <div id="csvToast" class="hidden mb-3 px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium">
+                  Imported 240 rows atomically via ACID transaction. BASE analytics cache refreshed!
+                </div>
+                <div class="bg-slate-950/80 rounded-xl border border-slate-800 overflow-x-auto">
+                  <table class="w-full text-left text-[11px]">
+                    <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+                      <tr>
+                        <th class="px-3 py-2">Month</th>
+                        <th class="px-3 py-2">Region</th>
+                        <th class="px-3 py-2">Channel</th>
+                        <th class="px-3 py-2">Revenue</th>
+                        <th class="px-3 py-2">Profit</th>
+                      </tr>
+                    </thead>
+                    <tbody id="csvDemoBody" class="divide-y divide-slate-800/70 text-slate-200">
+                      <tr><td class="px-3 py-2">Apr</td><td class="px-3 py-2">North</td><td class="px-3 py-2">Web Store</td><td class="px-3 py-2">$58,000</td><td class="px-3 py-2 text-emerald-400">$19,800</td></tr>
+                      <tr><td class="px-3 py-2">May</td><td class="px-3 py-2">South</td><td class="px-3 py-2">Mobile App</td><td class="px-3 py-2">$73,000</td><td class="px-3 py-2 text-emerald-400">$28,900</td></tr>
+                      <tr><td class="px-3 py-2">Jun</td><td class="px-3 py-2">Global</td><td class="px-3 py-2">Marketplace</td><td class="px-3 py-2">$89,000</td><td class="px-3 py-2 text-emerald-400">$34,200</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- VIEW 4: AI EXECUTIVE CHAT -->
+              <div id="demo-view-ai" class="demo-view hidden">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">AI Executive Chat</h2>
+                    <p class="text-[11px] text-slate-400">Try asking a quick question below</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-semibold">Live Preview</span>
+                </div>
+                <div id="demoChatBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 h-44 overflow-y-auto space-y-2.5 text-[11px] mb-3">
+                  <div class="bg-slate-900 border border-cyan-500/20 rounded-lg p-2.5 text-slate-200 max-w-[85%]">
+                    <span class="text-cyan-400 font-semibold block mb-0.5">AetherIQ AI</span>
+                    Ask me about top channels, profit margins, or how CSV uploads work!
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                  <button type="button" onclick="askDemoAI('Which channel has highest profit?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300 cursor-pointer">
+                    Which channel has highest profit?
+                  </button>
+                  <button type="button" onclick="askDemoAI('Summarize Q2 revenue')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300 cursor-pointer">
+                    Summarize Q2 revenue
+                  </button>
+                </div>
+                <form onsubmit="handleDemoChatSubmit(event)" class="flex gap-2">
+                  <input id="demoChatInput" type="text" placeholder="Ask AetherIQ AI..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer">Send</button>
+                </form>
+              </div>
+
+              <!-- VIEW 5: PROFIT REPORTS -->
+              <div id="demo-view-reports" class="demo-view hidden">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Profit Reports</h2>
+                    <p class="text-[11px] text-slate-400">Quarterly margin breakdown &amp; instant JSON export</p>
+                  </div>
+                  <button type="button" onclick="downloadDemoReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-400/30 text-cyan-300 text-[11px] font-semibold cursor-pointer">
+                    Export JSON
+                  </button>
+                </div>
+                <div id="reportToast" class="hidden mb-3 px-3 py-2 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 text-[11px]">
+                  Exported <code>aetheriq-q2-report.json</code> cleanly!
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800">
+                    <p class="text-slate-400 text-[11px]">Q1 Margin Summary</p>
+                    <p class="text-xl font-extrabold text-white mt-1">36.1%</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Revenue: $157,000 &middot; Profit: $56,700</p>
+                  </div>
+                  <div class="bg-slate-950/80 p-4 rounded-xl border border-cyan-500/25">
+                    <p class="text-cyan-300 text-[11px]">Q2 Margin Summary</p>
+                    <p class="text-xl font-extrabold text-white mt-1">37.7%</p>
+                    <p class="text-[11px] text-emerald-400 mt-1">Revenue: $220,000 &middot; Profit: $82,900 (+46%)</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- Laptop Base -->
+        <div class="h-3.5 sm:h-4 bg-gradient-to-b from-slate-800 to-slate-900 rounded-b-2xl mx-auto w-[96%] border-x border-b border-cyan-500/20 shadow-xl"></div>
+      </div>
+
+      <!-- SECTION 1: FEATURES -->
+      <section id="features" class="mt-24 sm:mt-28 scroll-mt-24">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold">Built for Speed &amp; Scale</span>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white">Enterprise-Grade Analytics Features</h2>
+          <p class="mt-3 text-sm text-slate-300/80">Everything your team needs to ingest, query, and protect business intelligence without complex setup.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center font-bold text-lg mb-4">&#9889;</div>
+            <h3 class="text-lg font-bold text-white">AI Executive Assistant</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Ask plain-English questions about revenue, profit margins, and regional channels with instant grounded answers.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center font-bold text-lg mb-4">&#128202;</div>
+            <h3 class="text-lg font-bold text-white">CSV &amp; Live API Sync</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Upload multi-row CSV sheets atomically or push live metrics via REST API with instant JSON exports.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-lg mb-4">&#128737;</div>
+            <h3 class="text-lg font-bold text-white">ACID &amp; BASE Architecture</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Strict ACID transactions for data writes paired with a 30-second BASE cache for sub-second dashboard loads.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center font-bold text-lg mb-4">&#9878;</div>
+            <h3 class="text-lg font-bold text-white">Multi-Algorithm Load Balancing</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Distributes AI requests using Round Robin, Weighted RR, Least Connections, or IP Hash with token-bucket rate limiting.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-lg mb-4">&#128260;</div>
+            <h3 class="text-lg font-bold text-white">Fault Tolerance &amp; Fallbacks</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Stateful Circuit Breaker with exponential backoff and local SQL summary fallbacks keep insights online 24/7.</p>
+          </div>
+          <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-400/40 transition-all">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center font-bold text-lg mb-4">&#128274;</div>
+            <h3 class="text-lg font-bold text-white">JWT Auth &amp; RBAC Isolation</h3>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80 leading-relaxed">Salted PBKDF2 password hashing, signed JWT sessions, per-user record isolation, and complete admin audit logs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: PRICING -->
+      <section id="pricing" class="mt-24 sm:mt-28 scroll-mt-24">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">Simple Transparent Plans</span>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white">Choose Your AetherIQ Plan</h2>
+          <div class="mt-5 inline-flex items-center p-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-semibold">
+            <button type="button" id="billMonthlyBtn" onclick="setBillingCycle('monthly')" class="px-4 py-1.5 rounded-full bg-cyan-500 text-slate-950 transition-all cursor-pointer">Monthly</button>
+            <button type="button" id="billYearlyBtn" onclick="setBillingCycle('yearly')" class="px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition-all cursor-pointer">Yearly <span class="text-emerald-400">(Save 20%)</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Free Plan -->
+          <div class="p-6 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white">Free</h3>
+              <p class="text-xs text-slate-400 mt-1">For solo analysts getting started</p>
+              <p class="mt-4 text-3xl font-extrabold text-white">$0<span class="text-xs font-normal text-slate-400"> / month</span></p>
+              <ul class="mt-5 space-y-2.5 text-xs text-slate-300">
+                <li>&#10003; Real-time KPI Dashboard &amp; Region Filters</li>
+                <li>&#10003; Manual Record CRUD Management</li>
+                <li>&#10003; AI Executive Assistant Access</li>
+                <li>&#10003; JSON Data Export</li>
+              </ul>
+            </div>
+            <a href="/register.html" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors">Get Started Free</a>
+          </div>
+
+          <!-- Pro Plan -->
+          <div class="p-6 rounded-2xl bg-gradient-to-b from-cyan-950/60 to-slate-900/90 border border-cyan-400/40 shadow-xl shadow-cyan-950/40 flex flex-col justify-between relative">
+            <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-white text-[10px] font-bold">MOST POPULAR</span>
+            <div>
+              <h3 class="text-lg font-bold text-white">Pro</h3>
+              <p class="text-xs text-cyan-200/80 mt-1">For growing teams automating CSV &amp; API data</p>
+              <p class="mt-4 text-3xl font-extrabold text-white"><span id="proPrice">$29</span><span class="text-xs font-normal text-slate-400"> / month</span></p>
+              <ul class="mt-5 space-y-2.5 text-xs text-slate-200">
+                <li>&#10003; Everything in Free</li>
+                <li>&#10003; Bulk ACID CSV File Uploads</li>
+                <li>&#10003; External Live API Data Ingestion</li>
+                <li>&#10003; Priority Load-Balanced AI Replies</li>
+              </ul>
+            </div>
+            <a href="/register.html" class="mt-6 w-full text-center py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-semibold transition-all">Start Pro Trial &rarr;</a>
+          </div>
+
+          <!-- Enterprise Plan -->
+          <div class="p-6 rounded-2xl bg-slate-900/75 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white">Enterprise</h3>
+              <p class="text-xs text-slate-400 mt-1">Full control, RBAC &amp; custom SLA</p>
+              <p class="mt-4 text-3xl font-extrabold text-white"><span id="entPrice">$99</span><span class="text-xs font-normal text-slate-400"> / month</span></p>
+              <ul class="mt-5 space-y-2.5 text-xs text-slate-300">
+                <li>&#10003; Everything in Pro</li>
+                <li>&#10003; Global Admin Overview &amp; Audit Logs</li>
+                <li>&#10003; Dynamic Load-Balancer Strategy Control</li>
+                <li>&#10003; Dedicated Cloud PostgreSQL &amp; SLA</li>
+              </ul>
+            </div>
+            <button type="button" onclick="openDemoModal()" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/25 text-cyan-300 text-xs font-semibold transition-colors cursor-pointer">Book Enterprise Demo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: RESOURCES -->
+      <section id="resources" class="mt-24 sm:mt-28 scroll-mt-24">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">Developer &amp; Analyst Hub</span>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white">Resources &amp; Quickstart</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <h3 class="text-base font-bold text-white">CSV Upload Template</h3>
+            <p class="mt-1.5 text-xs text-slate-400">Use these exact column headers for instant ACID CSV ingestion:</p>
+            <pre id="csvSchemaCode" class="mt-3 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-cyan-300 overflow-x-auto">month,region,channel,revenue,profit,orders
+Jul,North,Web Store,68000,24500,450</pre>
+            <button type="button" onclick="copyCsvSchema(this)" class="mt-3 text-xs font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer">Copy CSV Template &rarr;</button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <h3 class="text-base font-bold text-white">Live System Telemetry</h3>
+            <p class="mt-1.5 text-xs text-slate-400">Inspect real-time ACID commits, BASE cache hits, circuit breaker status, and load-balancer nodes.</p>
+            <a href="/api/system-health" target="_blank" class="inline-block mt-4 px-3.5 py-2 rounded-lg bg-slate-950 border border-cyan-500/30 text-xs font-semibold text-cyan-300 hover:bg-slate-800">
+              Open /api/system-health &rarr;
+            </a>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
+            <h3 class="text-base font-bold text-white">Interactive API Docs</h3>
+            <p class="mt-1.5 text-xs text-slate-400">Explore and test every REST endpoint directly via AetherIQ's built-in OpenAPI Swagger interface.</p>
+            <a href="/docs" target="_blank" class="inline-block mt-4 px-3.5 py-2 rounded-lg bg-slate-950 border border-indigo-500/30 text-xs font-semibold text-indigo-300 hover:bg-slate-800">
+              Launch Swagger UI &rarr;
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CONTACT -->
+      <section id="contact" class="mt-24 sm:mt-28 scroll-mt-24">
+        <div class="max-w-3xl mx-auto p-6 sm:p-8 rounded-3xl bg-slate-900/80 border border-cyan-500/25 shadow-2xl">
+          <div class="text-center mb-6">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Get in Touch with AetherIQ</h2>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300/80">Questions about custom deployments, CSV integrations, or Enterprise plans? Drop us a message.</p>
+          </div>
+          <form id="contactForm" onsubmit="handleContactSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="text" required placeholder="Your Name" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            <input type="email" required placeholder="Work Email" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            <textarea rows="3" required placeholder="Tell us about your analytics goals..." class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+              <p id="contactStatus" class="text-xs text-emerald-400 font-medium hidden">Message sent! Our team will reach out shortly.</p>
+              <button type="submit" class="ml-auto px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 cursor-pointer">
+                Send Message &rarr;
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-400">
+      <p>&copy; 2026 AetherIQ Analytics. Built with FastAPI, ACID/BASE Architecture &amp; AI Intelligence.</p>
+    </footer>
+  </div>
+
+  <!-- BOOK DEMO MODAL -->
+  <div id="demoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-cyan-400/35 p-6 shadow-2xl relative">
+      <button type="button" onclick="closeDemoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-bold cursor-pointer">&times;</button>
+      <h3 class="text-xl font-extrabold text-white">Book a Live AetherIQ Demo</h3>
+      <p class="text-xs text-slate-400 mt-1">See how AetherIQ transforms raw CSVs into AI-driven decisions in minutes.</p>
+
+      <form id="demoBookingForm" onsubmit="handleDemoBooking(event)" class="mt-4 space-y-3">
+        <input type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <input type="email" required placeholder="Work Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <input type="text" placeholder="Company / Team Name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        <input type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-cyan-400" />
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="closeDemoModal(); jumpToDemo('sales');" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer">
+            Or try live preview &darr;
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold cursor-pointer">
+            Confirm Demo
+          </button>
+        </div>
+      </form>
+      <div id="demoBookingSuccess" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-center">
+        <p class="text-sm font-bold text-emerald-300">Demo Request Confirmed!</p>
+        <p class="text-xs text-slate-300 mt-1">We've reserved your slot and sent a calendar invite to your email.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SCRIPTS -->
+  <script>
+    // 1. Floating Deep-Sea Symbols Generator
+    (function spawnSymbols() {
+      const container = document.getElementById("aetherBgSymbols");
+      if (!container) return;
+      const symbols = ["∑", "%", "$", "↗", "⚡", "◆", "∞", "◈", "∆"];
+      const colors = ["text-cyan-400/30", "text-indigo-400/25", "text-sky-300/25"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = `aether-symbol ${colors[i % colors.length]}`;
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.fontSize = `${14 + Math.random() * 18}px`;
+        el.style.animationDuration = `${12 + Math.random() * 14}s`;
+        el.style.animationDelay = `${-Math.random() * 18}s`;
+        container.appendChild(el);
+      }
+    })();
+
+    // 2. Interactive Live Preview: Sidebar Tab Switching
+    function switchDemoTab(tabName) {
+      document.querySelectorAll(".demo-view").forEach(v => v.classList.add("hidden"));
+      const activeView = document.getElementById(`demo-view-${tabName}`);
+      if (activeView) activeView.classList.remove("hidden");
+
+      document.querySelectorAll(".demo-tab-btn").forEach(btn => {
+        const isTarget = btn.getAttribute("data-demo-tab") === tabName;
+        btn.className = isTarget
+          ? "demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 text-cyan-300 font-semibold transition-colors cursor-pointer"
+          : "demo-tab-btn shrink-0 text-left px-3 py-2 rounded-lg text-slate-400 hover:bg-slate-900 hover:text-white transition-colors cursor-pointer";
+      });
+    }
+
+    function jumpToDemo(tabName) {
+      switchDemoTab(tabName || "sales");
+      const preview = document.getElementById("dashboard-preview");
+      if (preview) preview.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // 3. Interactive Live Preview: Channel Filter & Bar Clicks
+    const CHANNEL_DATA = {
+      all: {
+        rev: "$377,000", revDelta: "+18.4%",
+        profit: "$139,600", profitDelta: "+14.2%",
+        channel: "Marketplace", sub: "$34.2k June",
+        margin: "37.0%", growth: "$588,250.00", yoy: "+24.8% YoY",
+        line: "M0,72 Q35,40 65,64 T130,52 T195,30 T260,46 T320,18"
+      },
+      marketplace: {
+        rev: "$181,000", revDelta: "+26.1%",
+        profit: "$67,000", profitDelta: "+21.5%",
+        channel: "Marketplace", sub: "48% Share",
+        margin: "37.0%", growth: "$282,400.00", yoy: "+31.2% YoY",
+        line: "M0,78 Q40,56 80,50 T160,36 T240,24 T320,12"
+      },
+      direct: {
+        rev: "$120,600", revDelta: "+15.3%",
+        profit: "$44,680", profitDelta: "+12.8%",
+        channel: "Direct Web", sub: "32% Share",
+        margin: "37.1%", growth: "$188,200.00", yoy: "+19.4% YoY",
+        line: "M0,70 Q45,58 90,48 T175,44 T250,30 T320,26"
+      },
+      retail: {
+        rev: "$75,400", revDelta: "+9.7%",
+        profit: "$27,920", profitDelta: "+8.4%",
+        channel: "Retail Partners", sub: "20% Share",
+        margin: "37.0%", growth: "$117,650.00", yoy: "+11.6% YoY",
+        line: "M0,76 Q50,68 100,62 T185,54 T255,48 T320,38"
+      }
+    };
+
+    function updateSalesChannel(channelKey) {
+      const d = CHANNEL_DATA[channelKey] || CHANNEL_DATA.all;
+      document.getElementById("kpiRev").textContent = d.rev;
+      document.getElementById("kpiRevDelta").textContent = d.revDelta;
+      document.getElementById("kpiProfit").textContent = d.profit;
+      document.getElementById("kpiProfitDelta").textContent = d.profitDelta;
+      document.getElementById("kpiChannel").textContent = d.channel;
+      document.getElementById("kpiChannelSub").textContent = d.sub;
+      document.getElementById("kpiMargin").textContent = d.margin;
+      document.getElementById("kpiGrowthTotal").textContent = d.growth;
+      document.getElementById("kpiYoY").textContent = d.yoy;
+      document.getElementById("chartLinePath").setAttribute("d", d.line);
+      document.getElementById("chartFillPath").setAttribute("d", `${d.line} L320,90 L0,90 Z`);
+    }
+
+    function selectChannelFromBar(channelKey) {
+      const select = document.getElementById("channelFilter");
+      if (select) select.value = channelKey;
+      updateSalesChannel(channelKey);
+    }
+
+    // 4. Interactive CSV, AI Chat & Report Preview Actions
+    function simulateCsvImport() {
+      const toast = document.getElementById("csvToast");
+      const tbody = document.getElementById("csvDemoBody");
+      toast.classList.remove("hidden");
+      if (!document.getElementById("csvAddedRow")) {
+        const tr = document.createElement("tr");
+        tr.id = "csvAddedRow";
+        tr.className = "bg-cyan-500/10";
+        tr.innerHTML = `<td class="px-3 py-2">Jul</td><td class="px-3 py-2">Global</td><td class="px-3 py-2">Marketplace</td><td class="px-3 py-2">$96,400</td><td class="px-3 py-2 text-emerald-400">$38,100</td>`;
+        tbody.prepend(tr);
+      }
+    }
+
+    function askDemoAI(question) {
+      const box = document.getElementById("demoChatBox");
+      const userBubble = document.createElement("div");
+      userBubble.className = "ml-auto bg-cyan-500/20 border border-cyan-400/30 rounded-lg p-2 text-cyan-100 max-w-[80%]";
+      userBubble.textContent = question;
+      box.appendChild(userBubble);
+
+      let reply = "Marketplace leads Q2 with 48% profit share ($34.2k in June) and a healthy 37.0% overall profit margin.";
+      const q = question.toLowerCase();
+      if (q.includes("revenue") || q.includes("q2")) {
+        reply = "Q2 total revenue reached $220,000 (+40% vs Q1) with $82,900 net profit across North, South, and Global regions.";
+      } else if (q.includes("csv") || q.includes("upload")) {
+        reply = "Pro & Enterprise users can upload CSV files atomically (month, region, channel, revenue, profit, orders) via ACID transactions.";
+      }
+
+      const aiBubble = document.createElement("div");
+      aiBubble.className = "bg-slate-900 border border-cyan-500/20 rounded-lg p-2.5 text-slate-200 max-w-[85%]";
+      aiBubble.innerHTML = `<span class="text-cyan-400 font-semibold block mb-0.5">AetherIQ AI</span>${reply}`;
+      box.appendChild(aiBubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleDemoChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("demoChatInput");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      askDemoAI(msg);
+    }
+
+    function downloadDemoReport() {
+      const toast = document.getElementById("reportToast");
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3500);
+    }
+
+    // 5. Pricing Toggle
+    function setBillingCycle(cycle) {
+      const mBtn = document.getElementById("billMonthlyBtn");
+      const yBtn = document.getElementById("billYearlyBtn");
+      const pro = document.getElementById("proPrice");
+      const ent = document.getElementById("entPrice");
+      if (cycle === "yearly") {
+        pro.textContent = "$23";
+        ent.textContent = "$79";
+        yBtn.className = "px-4 py-1.5 rounded-full bg-cyan-500 text-slate-950 transition-all cursor-pointer";
+        mBtn.className = "px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition-all cursor-pointer";
+      } else {
+        pro.textContent = "$29";
+        ent.textContent = "$99";
+        mBtn.className = "px-4 py-1.5 rounded-full bg-cyan-500 text-slate-950 transition-all cursor-pointer";
+        yBtn.className = "px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition-all cursor-pointer";
+      }
+    }
+
+    // 6. Copy CSV Template & Contact Form
+    function copyCsvSchema(btn) {
+      const text = document.getElementById("csvSchemaCode").textContent;
+      navigator.clipboard?.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = "Copied to clipboard!";
+      setTimeout(() => (btn.textContent = old), 2000);
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      document.getElementById("contactStatus").classList.remove("hidden");
+      e.target.reset();
+    }
+
+    // 7. Book Demo Modal Controls
+    function openDemoModal() {
+      const modal = document.getElementById("demoModal");
+      document.getElementById("demoBookingForm").classList.remove("hidden");
+      document.getElementById("demoBookingSuccess").classList.add("hidden");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDemoModal() {
+      const modal = document.getElementById("demoModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleDemoBooking(e) {
+      e.preventDefault();
+      document.getElementById("demoBookingForm").classList.add("hidden");
+      document.getElementById("demoBookingSuccess").classList.remove("hidden");
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
